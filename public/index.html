@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16203a">
+<title>Truth or Cluck: bluff it, pick it, crow about it</title>
+<meta name="description" content="Truth or Cluck is a bluffing trivia party game for 2–10 friends. Write a fake answer, fool your friends, find the truth.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="rf-body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a6b"/><stop offset=".55" stop-color="#ff6a45"/><stop offset="1" stop-color="#d9402b"/></linearGradient>
+    <linearGradient id="rf-belly" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6e2"/><stop offset="1" stop-color="#ffe0ae"/></linearGradient>
+    <linearGradient id="rf-comb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b5b"/><stop offset="1" stop-color="#d63a2d"/></linearGradient>
+    <linearGradient id="rf-t1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ee7c4"/><stop offset="1" stop-color="#1fa98a"/></linearGradient>
+    <linearGradient id="rf-t2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#f5a623"/></linearGradient>
+    <linearGradient id="rf-t3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fa2ff"/><stop offset="1" stop-color="#5a4fd8"/></linearGradient>
+  </defs>
+  <symbol id="rooster" viewBox="0 0 220 230">
+    <ellipse cx="108" cy="221" rx="52" ry="7" fill="#000" opacity=".25"/>
+    <g stroke="#141a2e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <!-- tail feathers -->
+      <path d="M62 150C26 140 6 100 14 52 40 76 60 96 84 122z" fill="url(#rf-t3)"/>
+      <path d="M62 160C20 164 -2 130 4 96 30 108 54 126 80 140z" fill="url(#rf-t1)"/>
+      <path d="M66 138C40 118 34 78 52 46 68 76 82 96 96 112z" fill="url(#rf-t2)"/>
+      <!-- legs -->
+      <path d="M96 190v22M126 190v22" stroke="#e78a1b" stroke-width="7" fill="none"/>
+      <path d="M84 214h22M114 214h22" stroke="#e78a1b" stroke-width="7" fill="none"/>
+      <!-- body -->
+      <path d="M62 140C62 98 92 78 128 80c36 2 58 30 56 66-2 32-28 48-62 48S62 176 62 140z" fill="url(#rf-body)"/>
+      <path d="M104 118c24-4 52 6 58 34 4 20-14 38-40 38-18 0-30-12-30-30 0-20 4-38 12-42z" fill="url(#rf-belly)" stroke="none"/>
+      <!-- wing -->
+      <path d="M76 128c10-14 34-14 42 4 6 14-4 32-22 34-14 1-26-10-26-22 0-6 2-12 6-16z" fill="#ff8a5b"/>
+      <path d="M86 140c6-6 16-4 20 4" fill="none" stroke-width="3.5"/>
+      <!-- head -->
+      <circle cx="152" cy="72" r="40" fill="url(#rf-body)"/>
+      <!-- comb -->
+      <path d="M126 46c-10-10-4-26 8-24 2-12 20-14 24-2 12-6 24 6 18 18-4 6-12 8-18 4-10 6-24 6-32 4z" fill="url(#rf-comb)"/>
+      <!-- beak -->
+      <path d="M186 66l28 10-26 14z" fill="#ffc83d"/>
+      <path d="M188 78l24-1" stroke-width="3" fill="none"/>
+      <!-- wattle -->
+      <path d="M180 94c-4 16 6 24 16 18 6-8 0-20-8-24z" fill="url(#rf-comb)"/>
+    </g>
+    <!-- sly eye -->
+    <ellipse cx="164" cy="66" rx="12" ry="13.5" fill="#fff" stroke="#141a2e" stroke-width="4"/>
+    <circle cx="168" cy="67" r="6.4" fill="#141a2e"/>
+    <circle cx="170.4" cy="64.4" r="2.2" fill="#fff"/>
+    <path d="M148 50l30 6" stroke="#141a2e" stroke-width="5.5" stroke-linecap="round"/>
+    <ellipse cx="150" cy="86" rx="8.5" ry="5" fill="#ff5a6a" opacity=".5"/>
+    <ellipse cx="120" cy="108" rx="6" ry="16" fill="#fff" opacity=".28" transform="rotate(18 120 108)"/>
+  </symbol>
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="/" aria-label="Truth or Cluck home">
+    <svg class="brand-mark" viewBox="0 0 220 230" aria-hidden="true"><use href="#rooster"/></svg>
+    <span class="brand-word">Truth <span class="or-w">or</span> <span class="cl-w">Cluck</span></span>
+  </a>
+  <div class="topbar-right">
+    <span id="room-chip" class="chip hidden"></span>
+    <button id="sound-btn" class="icon-btn" title="Sound on/off" aria-label="Sound on or off" aria-pressed="true">🔊</button>
+  </div>
+</header>
+
+<main id="app">
+  <!-- HOME -->
+  <section id="screen-home" class="screen">
+    <div class="hero">
+      <figure class="mascot" aria-label="A sly cartoon rooster"><svg viewBox="0 0 220 230" aria-hidden="true"><use href="#rooster"/></svg></figure>
+      <div class="hero-text">
+        <h1 class="hero-title"><span class="w1">Bluff it.</span> <span class="w2">Pick it.</span> <span class="w3">Crow about it.</span></h1>
+        <p class="hero-sub">A fake-answer trivia party for 2–10 friends. Each question has a blank. Write a lie so good it fools everyone, then try to spot the real answer.</p>
+      </div>
+    </div>
+    <div class="card profile-card">
+      <div class="profile-row">
+        <button id="avatar-preview" class="avatar big" title="Shuffle avatar" aria-label="Shuffle avatar"></button>
+        <div class="grow">
+          <label class="lbl" for="name-input">Your nickname</label>
+          <input id="name-input" class="input" maxlength="16" placeholder="e.g. Sneaky Pete" autocomplete="nickname">
+        </div>
+      </div>
+      <div class="lbl">Pick a buddy</div>
+      <div id="emoji-picker" class="emoji-picker"></div>
+      <div id="color-picker" class="color-picker"></div>
+      <div class="home-actions">
+        <button id="create-btn" class="btn btn-primary btn-xl">🐓 Start a room</button>
+        <div class="or"><span>or join friends</span></div>
+        <form id="join-form" class="join-row">
+          <input id="code-input" class="input code-input" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" spellcheck="false">
+          <button class="btn btn-mint" type="submit">Join</button>
+        </form>
+      </div>
+      <p id="home-error" class="error" role="alert"></p>
+    </div>
+    <a class="tv-link" href="/tv">📺 Playing in a living room? Use a TV or laptop as the shared screen</a>
+    <ol class="howto">
+      <li><b>1</b><span>A question appears with a blank. The real answer is something weird.</span></li>
+      <li><b>2</b><span>Everyone writes a believable fake. Stuck? Tap <em>Lie for me</em>.</span></li>
+      <li><b>3</b><span>All the answers get shuffled together. Spot the truth and don't fall for a lie.</span></li>
+      <li><b>4</b><span>Points for finding the truth and for every friend you fool. Final question counts double!</span></li>
+    </ol>
+    <p class="foot">A Roch Games party game · Jesus loves you ♥</p>
+  </section>
+
+  <!-- TV LANDING -->
+  <section id="screen-tv-wait" class="screen hidden">
+    <div class="center"><div class="spinner"></div><h2>Setting up the shared screen…</h2></div>
+  </section>
+
+  <!-- LOBBY -->
+  <section id="screen-lobby" class="screen hidden">
+    <div class="lobby-grid">
+      <div class="card">
+        <div class="code-box">
+          <div>
+            <div class="lbl">Room code</div>
+            <div id="lobby-code" class="big-code">----</div>
+            <div id="join-url" class="join-url"></div>
+          </div>
+          <img id="qr" class="qr" alt="QR code to join" width="132" height="132">
+          <div class="code-actions">
+            <button id="copy-link" class="btn btn-small btn-yellow">🔗 Copy invite link</button>
+            <button id="share-link" class="btn btn-small btn-ghost hidden">📤 Share</button>
+            <button id="tv-open" class="btn btn-small btn-ghost">📺 TV view</button>
+          </div>
+        </div>
+        <div class="players-head">
+          <h2>Players <span id="player-count" class="muted"></span></h2>
+        </div>
+        <ul id="player-list" class="player-list"></ul>
+      </div>
+      <div class="card settings-card">
+        <h2>Game setup</h2>
+        <p id="settings-note" class="muted small"></p>
+        <div class="lbl">Questions</div>
+        <div id="rounds-list" class="seg"></div>
+        <div class="lbl">Pace</div>
+        <div id="pace-list" class="seg"></div>
+        <label class="toggle">
+          <input type="checkbox" id="bible-toggle">
+          <span class="toggle-ui"></span>
+          <span><b>📖 Bible questions</b><br><small class="muted">A few Bible trivia questions mixed in.</small></span>
+        </label>
+        <button id="start-btn" class="btn btn-primary btn-xl full">🐔 Let's bluff!</button>
+        <p id="start-hint" class="muted small center"></p>
+        <p id="lobby-error" class="error" role="alert"></p>
+        <div class="mini-rules">
+          <b>Scoring</b>
+          <span>Find the truth <i>+500</i></span>
+          <span>Fool a friend <i>+250</i></span>
+          <span>Funniest lie 👍 <i>+100 each</i></span>
+          <span>Last question <i>×2</i></span>
+        </div>
+      </div>
+    </div>
+    <button id="leave-btn" class="btn btn-ghost btn-small leave">← Leave room</button>
+  </section>
+
+  <!-- WRITE -->
+  <section id="screen-write" class="screen hidden">
+    <div class="qhead">
+      <span class="pill" id="w-count"></span>
+      <span class="pill cat" id="w-cat"></span>
+      <span class="pill mult hidden" id="w-mult">FINAL ×2</span>
+      <div class="timer" id="w-timer"><div class="timer-fill"></div><span class="timer-text"></span></div>
+    </div>
+    <div class="card qcard"><div id="w-question" class="question"></div></div>
+    <div id="w-form" class="card write-card">
+      <label class="lbl" for="w-input">Write a lie that sounds true</label>
+      <div class="input-wrap"><input id="w-input" class="input input-lg" maxlength="42" autocomplete="off" autocapitalize="sentences" placeholder="Make it believable…"><span id="w-chars" class="chars">0/42</span></div>
+      <p id="w-error" class="error" role="alert"></p>
+      <div class="btn-row">
+        <button id="w-suggest" class="btn btn-yellow" type="button">🐔 Lie for me</button>
+        <button id="w-submit" class="btn btn-primary" type="button">Lock it in</button>
+      </div>
+    </div>
+    <div id="w-locked" class="card locked-card hidden">
+      <div class="lock-ico">🔒</div>
+      <div class="grow"><div class="lbl">Your lie is locked in</div><div id="w-locked-text" class="locked-text"></div></div>
+      <button id="w-edit" class="btn btn-small btn-ghost" type="button">✏️ Edit</button>
+    </div>
+    <div id="w-note" class="card note-card hidden"></div>
+    <div class="who-head"><span id="w-who-label"></span></div>
+    <ul id="w-who" class="who-row"></ul>
+    <button class="btn btn-small btn-ghost host-only skip" data-skip>⏭ Skip ahead</button>
+  </section>
+
+  <!-- PICK -->
+  <section id="screen-pick" class="screen hidden">
+    <div class="qhead">
+      <span class="pill" id="p-count"></span>
+      <span class="pill cat" id="p-cat"></span>
+      <span class="pill mult hidden" id="p-mult">FINAL ×2</span>
+      <div class="timer" id="p-timer"><div class="timer-fill"></div><span class="timer-text"></span></div>
+    </div>
+    <div class="card qcard"><div id="p-question" class="question"></div></div>
+    <p id="p-help" class="help">Which one is the <b>real</b> answer? One of these is true. The rest are lies from your friends (and the coop).</p>
+    <ul id="p-options" class="options"></ul>
+    <p id="p-status" class="status"></p>
+    <ul id="p-who" class="who-row"></ul>
+    <button class="btn btn-small btn-ghost host-only skip" data-skip>⏭ Skip ahead</button>
+  </section>
+
+  <!-- REVEAL -->
+  <section id="screen-reveal" class="screen hidden">
+    <div class="qhead">
+      <span class="pill" id="r-count"></span>
+      <span class="pill cat" id="r-cat"></span>
+      <span class="pill mult hidden" id="r-mult">FINAL ×2</span>
+    </div>
+    <div class="card qcard"><div id="r-question" class="question"></div></div>
+    <div id="r-cards" class="rcards"></div>
+    <div id="r-summary" class="summary hidden"></div>
+    <div class="reveal-bar">
+      <div class="reactions" id="reactions"></div>
+      <button class="btn btn-small btn-ghost host-only skip" data-skip>⏭ Next</button>
+    </div>
+  </section>
+
+  <!-- STANDINGS -->
+  <section id="screen-standings" class="screen hidden">
+    <div class="qhead"><span class="pill" id="s-count"></span><span class="pill cat">Scoreboard</span></div>
+    <div class="card board-card">
+      <ol id="s-board" class="board"></ol>
+    </div>
+    <div class="reveal-bar"><div class="reactions" id="reactions2"></div><button class="btn btn-primary host-only skip" data-skip id="s-next">Next question ▶</button></div>
+  </section>
+
+  <!-- FINAL -->
+  <section id="screen-final" class="screen hidden">
+    <div class="final-top">
+      <h2 class="final-title">🏆 <span id="f-title">And the Top Cluck is…</span></h2>
+    </div>
+    <div id="f-podium" class="podium"></div>
+    <div id="f-awards" class="awards"></div>
+    <div class="card board-card"><ol id="f-board" class="board"></ol></div>
+    <div class="final-actions">
+      <button id="again-btn" class="btn btn-primary btn-xl host-only">🔁 Play again</button>
+      <span class="muted guest-only">The host can start another game.</span>
+      <button id="final-leave" class="btn btn-ghost btn-small">Leave room</button>
+    </div>
+  </section>
+</main>
+
+<div id="floaters" class="floaters" aria-hidden="true"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div id="toast" class="toast" role="status"></div>
+<div id="banner" class="banner hidden" role="alert"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/sfx.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "truth-or-cluck",
+  "version": "1.0.0",
+  "description": "Truth or Cluck: a bluffing trivia party game. Write a lie, spot the truth, crow about it.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js",
+    "playtest": "node scripts/playtest.js",
+    "screens": "node scripts/screens.js"
+  },
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.3.0",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.43.1",
+    "socket.io-client": "^4.8.4"
+  },
+  "engines": { "node": ">=20" },
+  "private": true
+}
