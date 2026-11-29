@@ -1,0 +1,306 @@
+{
+ "voice": "Sheriff Cluck (ElevenLabs premade voice \"Bill\")",
+ "clips": [
+  {
+   "id": "welcome-1",
+   "event": "welcome",
+   "text": "Howdy, y'all! Welcome to Truth or Cluck, where the lies are free and the truth is worth five hundred.",
+   "file": "welcome-1.mp3",
+   "dur": 8.74
+  },
+  {
+   "id": "welcome-2",
+   "event": "welcome",
+   "text": "Well saddle up, partners. Somebody in this room is a bald-faced liar, and I aim to find out who.",
+   "file": "welcome-2.mp3",
+   "dur": 7.2
+  },
+  {
+   "id": "lobby-1",
+   "event": "lobby",
+   "text": "Scan that code on the screen and join the herd. Don't be shy.",
+   "file": "lobby-1.mp3",
+   "dur": 3.55
+  },
+  {
+   "id": "lobby-2",
+   "event": "lobby",
+   "text": "Plenty of room in the coop. Grab your phone and hop on in.",
+   "file": "lobby-2.mp3",
+   "dur": 3.43
+  },
+  {
+   "id": "start-1",
+   "event": "start",
+   "text": "Alright, the coop is open. Let's bluff!",
+   "file": "start-1.mp3",
+   "dur": 3.36
+  },
+  {
+   "id": "start-2",
+   "event": "start",
+   "text": "Here we go. Remember, a good lie is a gift to your friends.",
+   "file": "start-2.mp3",
+   "dur": 4.27
+  },
+  {
+   "id": "write-1",
+   "event": "write",
+   "text": "Time to write a whopper. Make it sound true.",
+   "file": "write-1.mp3",
+   "dur": 2.59
+  },
+  {
+   "id": "write-2",
+   "event": "write",
+   "text": "Put on your best poker face and write a lie.",
+   "file": "write-2.mp3",
+   "dur": 2.38
+  },
+  {
+   "id": "write-3",
+   "event": "write",
+   "text": "Lie to me, partners. Politely.",
+   "file": "write-3.mp3",
+   "dur": 3.41
+  },
+  {
+   "id": "write-4",
+   "event": "write",
+   "text": "Somewhere in here is the truth. Your job is to bury it.",
+   "file": "write-4.mp3",
+   "dur": 3.67
+  },
+  {
+   "id": "write2-1",
+   "event": "write2",
+   "text": "Things are heating up. Every point counts double now.",
+   "file": "write2-1.mp3",
+   "dur": 2.95
+  },
+  {
+   "id": "write2-2",
+   "event": "write2",
+   "text": "Act two, partners. Double points, double the trouble.",
+   "file": "write2-2.mp3",
+   "dur": 5.54
+  },
+  {
+   "id": "quick-1",
+   "event": "quick",
+   "text": "Quickdraw! You've got half the time. Type fast, cowpokes.",
+   "file": "quick-1.mp3",
+   "dur": 4.34
+  },
+  {
+   "id": "quick-2",
+   "event": "quick",
+   "text": "Quickdraw round! No time to think. Just fib.",
+   "file": "quick-2.mp3",
+   "dur": 2.76
+  },
+  {
+   "id": "twin-1",
+   "event": "twin",
+   "text": "The Final Cluck! One lie, two questions, triple points. Choose wisely.",
+   "file": "twin-1.mp3",
+   "dur": 5.88
+  },
+  {
+   "id": "twin-2",
+   "event": "twin",
+   "text": "This is it, the Final Cluck. Write one lie that fits both questions.",
+   "file": "twin-2.mp3",
+   "dur": 4.9
+  },
+  {
+   "id": "pick-1",
+   "event": "pick",
+   "text": "Now, which one is the truth? Choose carefully.",
+   "file": "pick-1.mp3",
+   "dur": 3.46
+  },
+  {
+   "id": "pick-2",
+   "event": "pick",
+   "text": "Somebody here is fibbing. Pick the real answer.",
+   "file": "pick-2.mp3",
+   "dur": 2.86
+  },
+  {
+   "id": "pick-3",
+   "event": "pick",
+   "text": "Don't be fooled. Well, not too much.",
+   "file": "pick-3.mp3",
+   "dur": 2.57
+  },
+  {
+   "id": "pick-4",
+   "event": "pick",
+   "text": "One of these is true. The rest are lies from your own friends.",
+   "file": "pick-4.mp3",
+   "dur": 4.13
+  },
+  {
+   "id": "pick2-1",
+   "event": "pick2",
+   "text": "Same lie, second question. Will it fool them twice?",
+   "file": "pick2-1.mp3",
+   "dur": 3.5
+  },
+  {
+   "id": "pick2-2",
+   "event": "pick2",
+   "text": "Part two. Look familiar? These lies came along for the ride.",
+   "file": "pick2-2.mp3",
+   "dur": 4.54
+  },
+  {
+   "id": "crowd-1",
+   "event": "crowd",
+   "text": "And audience, you vote too. Fool the crowd for bonus points.",
+   "file": "crowd-1.mp3",
+   "dur": 3.89
+  },
+  {
+   "id": "fooledAll-1",
+   "event": "fooledAll",
+   "text": "Whoo-ee! Somebody fooled the whole room!",
+   "file": "fooledAll-1.mp3",
+   "dur": 2.54
+  },
+  {
+   "id": "fooledAll-2",
+   "event": "fooledAll",
+   "text": "That lie was smoother than a Texas two-step.",
+   "file": "fooledAll-2.mp3",
+   "dur": 2.33
+  },
+  {
+   "id": "fooledAll-3",
+   "event": "fooledAll",
+   "text": "Now that is a professional liar right there.",
+   "file": "fooledAll-3.mp3",
+   "dur": 2.45
+  },
+  {
+   "id": "nobody-1",
+   "event": "nobody",
+   "text": "Nobody found the truth. Y'all are tougher than a two-dollar steak.",
+   "file": "nobody-1.mp3",
+   "dur": 3.46
+  },
+  {
+   "id": "nobody-2",
+   "event": "nobody",
+   "text": "Not one of you got it. The truth hides well.",
+   "file": "nobody-2.mp3",
+   "dur": 2.71
+  },
+  {
+   "id": "most-1",
+   "event": "most",
+   "text": "Most of you got that one. Good eyes, partners.",
+   "file": "most-1.mp3",
+   "dur": 3.05
+  },
+  {
+   "id": "most-2",
+   "event": "most",
+   "text": "The truth shines bright on that one. Nicely done.",
+   "file": "most-2.mp3",
+   "dur": 3.6
+  },
+  {
+   "id": "sharp-1",
+   "event": "sharp",
+   "text": "Sharp eye! Only a few of you spotted that one.",
+   "file": "sharp-1.mp3",
+   "dur": 3.5
+  },
+  {
+   "id": "sharp-2",
+   "event": "sharp",
+   "text": "Now that's a lie detector with a Texas-sized brain.",
+   "file": "sharp-2.mp3",
+   "dur": 3.02
+  },
+  {
+   "id": "double-1",
+   "event": "double",
+   "text": "Double cross! That lie fooled folks twice!",
+   "file": "double-1.mp3",
+   "dur": 2.76
+  },
+  {
+   "id": "streak-1",
+   "event": "streak",
+   "text": "That's a hot streak, partner. Keep it up.",
+   "file": "streak-1.mp3",
+   "dur": 2.11
+  },
+  {
+   "id": "streak-2",
+   "event": "streak",
+   "text": "Three in a row. Somebody smells a lie from a mile off.",
+   "file": "streak-2.mp3",
+   "dur": 3.67
+  },
+  {
+   "id": "standings-1",
+   "event": "standings",
+   "text": "Let's see who is leading the herd.",
+   "file": "standings-1.mp3",
+   "dur": 1.8
+  },
+  {
+   "id": "standings-2",
+   "event": "standings",
+   "text": "Here is how the scoreboard stands.",
+   "file": "standings-2.mp3",
+   "dur": 2.21
+  },
+  {
+   "id": "standings-3",
+   "event": "standings",
+   "text": "Check the scoreboard. Somebody is feeling mighty proud.",
+   "file": "standings-3.mp3",
+   "dur": 3.26
+  },
+  {
+   "id": "final-1",
+   "event": "final",
+   "text": "And that's the game! Let's see who is the Top Cluck.",
+   "file": "final-1.mp3",
+   "dur": 3.1
+  },
+  {
+   "id": "final-2",
+   "event": "final",
+   "text": "The dust has settled. Time to crown a champion.",
+   "file": "final-2.mp3",
+   "dur": 2.88
+  },
+  {
+   "id": "win-1",
+   "event": "win",
+   "text": "Congratulations to our champion. A fine liar, and an even finer detective.",
+   "file": "win-1.mp3",
+   "dur": 5.21
+  },
+  {
+   "id": "win-2",
+   "event": "win",
+   "text": "Give it up for the Top Cluck! Y'all come back now, ya hear?",
+   "file": "win-2.mp3",
+   "dur": 3.77
+  },
+  {
+   "id": "again-1",
+   "event": "again",
+   "text": "Want another round? The coop is always open.",
+   "file": "again-1.mp3",
+   "dur": 2.33
+  }
+ ]
+}

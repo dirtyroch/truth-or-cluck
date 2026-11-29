@@ -141,7 +141,7 @@ function createGameServer(opts = {}) {
   function viewFor(room, pid) {
     const aud = pid && room.audience.get(pid);
     const v = {
-      now: Date.now(), boot: BOOT, code: room.code, phase: room.phase, hostId: room.hostId, you: pid || null, display: !pid, audience: !!aud,
+      now: Date.now(), boot: BOOT, tv: [...room.sockets.values()].some(x => x === null), code: room.code, phase: room.phase, hostId: room.hostId, you: pid || null, display: !pid, audience: !!aud,
       settings: room.settings, minPlayers: MIN_PLAYERS, maxPlayers: MAX_PLAYERS, roundChoices: ROUND_CHOICES,
       players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, avatar: p.avatar, connected: p.connected, score: shownScore(room, p), prev: room.game && room.game.round ? (room.game.round.before[p.id] || 0) : 0, streak: p.streak || 0 })),
       crowd: { count: [...room.audience.values()].filter(a => a.connected).length, top: [...room.audience.values()].sort((a, b) => b.score - a.score).slice(0, 5).map(a => ({ id: a.id, score: a.score })), you: aud ? aud.score : 0 },
