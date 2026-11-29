@@ -5,10 +5,12 @@ const express = require('express');
 const { Server } = require('socket.io');
 const QRCode = require('qrcode');
 const { BANK, CATEGORIES, pickQuestions } = require('./lib/questions');
-const { tooClose, isProfane, cleanLine, cleanName } = require('./lib/text');
-const { POINTS, multiplier, buildOptions, scoreRound, likeBonus, shuffle } = require('./lib/game');
+const { pickTwin } = require('./lib/twins');
+const { tooClose, isProfane, cleanLine, cleanName, normalize } = require('./lib/text');
+const { POINTS, HALF, planRounds, streakBonus, isSharp, buildOptions, scoreRound, likeBonus, shuffle } = require('./lib/game');
 
 const MAX_PLAYERS = 10;
+const MAX_AUDIENCE = 40;
 const AVATAR_EMOJI = ['🐔', '🐓', '🐣', '🐷', '🐮', '🐴', '🦆', '🐑', '🐐', '🦃', '🐶', '🐱', '🦊', '🐸', '🐼', '🐙', '🦄', '🐢'];
 const AVATAR_COLORS = ['#ff6b5b', '#ffb238', '#ffe066', '#5ad1a7', '#4cc9f0', '#7b8cff', '#c77dff', '#ff7eb6', '#9bdb4d', '#f4a261'];
 const CODE_CHARS = 'BCDFGHJKLMNPQRSTVWXZ';
@@ -29,6 +31,7 @@ function defaultTiming() {
 }
 
 function createGameServer(opts = {}) {
+  const BOOT = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); // changes on every server start
   const T = Object.assign(defaultTiming(), opts.timing || {});
   const MIN_PLAYERS = Number(opts.minPlayers ?? process.env.MIN_PLAYERS ?? 2);
   const rnd = opts.rnd || Math.random;
@@ -70,14 +73,14 @@ function createGameServer(opts = {}) {
       id, name,
       avatar: { emoji: AVATAR_EMOJI.includes(av.emoji) ? av.emoji : AVATAR_EMOJI[0], color: AVATAR_COLORS.includes(av.color) ? av.color : AVATAR_COLORS[0] },
       socketId: null, connected: false, dropTimer: null, offlineSince: 0, score: 0,
-      stats: { truths: 0, fooled: 0, likes: 0 },
+      streak: 0, stats: { truths: 0, fooled: 0, likes: 0, sharp: 0, bestStreak: 0, doubles: 0, halfLies: 0 },
     };
   }
 
   function newRoom() {
     const code = newCode();
     const room = {
-      code, hostId: null, phase: 'lobby', players: new Map(), roster: new Map(), kicked: new Set(),
+      code, hostId: null, phase: 'lobby', players: new Map(), audience: new Map(), roster: new Map(), kicked: new Set(),
       sockets: new Map(), // socketId -> playerId | null (null = shared screen)
       settings: { rounds: 7, pace: 1, bible: true },
       used: new Set(), game: null, timers: [], created: Date.now(), lastReact: new Map(),
@@ -95,28 +98,32 @@ function createGameServer(opts = {}) {
   }
 
   function itemsView(r) {
-    return r.result.items.map(i => ({ id: i.id, text: i.text, kind: i.kind, authors: i.authors, pickers: i.pickers, fooledAll: i.fooledAll, pts: i.pts }));
+    return r.result.items.map(i => ({ id: i.id, text: i.text, kind: i.kind, authors: i.authors, pickers: i.pickers, crowd: i.crowd || [], fooledAll: i.fooledAll, pts: i.pts, half: !!i.half }));
   }
 
   function roundView(room, pid) {
     const g = room.game, r = g.round;
     const rv = {
-      idx: r.idx, total: g.qs.length, mult: r.mult, cat: r.q.cat, catLabel: CATEGORIES[r.q.cat].label, catIcon: CATEGORIES[r.q.cat].icon,
+      idx: r.idx, total: g.qs.length, no: r.no, rounds: g.rounds, act: r.act, kind: r.kind, part: r.part, mult: r.mult,
+      cat: r.q.cat, catLabel: CATEGORIES[r.q.cat].label, catIcon: CATEGORIES[r.q.cat].icon,
       text: r.q.text, deadline: r.deadline, duration: r.duration, participants: r.participants,
       isParticipant: pid ? r.participants.includes(pid) : false,
     };
+    if (r.part) rv.twin = { texts: [r.twin.a.text, r.twin.b.text], truths: r.part === 2 ? [r.twin.a.answer] : null };
     if (room.phase === 'write') {
       rv.submitted = r.participants.filter(id => r.lies.has(id));
       rv.myLie = pid && r.lies.has(pid) ? r.lies.get(pid) : null;
+      rv.myHalf = !!(pid && r.half.has(pid));
     } else if (room.phase === 'pick') {
       rv.options = r.options.map(o => ({ id: o.id, text: o.text, mine: !!pid && o.authors.includes(pid) }));
       rv.picked = r.participants.filter(id => r.picks.has(id));
-      rv.myPick = pid && r.picks.has(pid) ? r.picks.get(pid) : null;
+      rv.myPick = pid && r.picks.has(pid) ? r.picks.get(pid) : (pid && r.apicks.has(pid) ? r.apicks.get(pid) : null);
+      rv.crowdPicked = r.apicks.size;
     } else if (room.phase === 'reveal' || room.phase === 'standings') {
       const likes = {};
       for (const o of r.options) if (o.kind === 'lie') likes[o.id] = { count: (r.likes.get(o.id) || new Set()).size, mine: !!pid && (r.likes.get(o.id) || new Set()).has(pid) };
       rv.reveal = { startedAt: r.revealStartedAt, stages: r.result.stages, items: itemsView(r), likes, answer: r.q.answer };
-      if (room.phase === 'standings') rv.deltas = r.deltas;
+      if (room.phase === 'standings') { rv.deltas = r.deltas; rv.crowd = r.crowdDeltas; }
     }
     return rv;
   }
@@ -125,22 +132,30 @@ function createGameServer(opts = {}) {
     const ps = [...room.players.values()];
     const top = (key) => { const s = ps.slice().sort((a, b) => b.stats[key] - a.stats[key])[0]; return s && s.stats[key] > 0 ? { id: s.id, count: s.stats[key] } : null; };
     const fun = (room.game.funniest || []).slice().sort((a, b) => b.likes - a.likes)[0];
-    return { bestLiar: top('fooled'), truthSeeker: top('truths'), crowdFavorite: top('likes'), funniest: fun && fun.likes > 0 ? fun : null };
+    return {
+      bestLiar: top('fooled'), truthSeeker: top('truths'), crowdFavorite: top('likes'), funniest: fun && fun.likes > 0 ? fun : null,
+      hotStreak: top('bestStreak'), sharpEye: top('sharp'), doubleCross: top('doubles'),
+    };
   }
 
   function viewFor(room, pid) {
+    const aud = pid && room.audience.get(pid);
     const v = {
-      now: Date.now(), code: room.code, phase: room.phase, hostId: room.hostId, you: pid || null, display: !pid,
+      now: Date.now(), boot: BOOT, code: room.code, phase: room.phase, hostId: room.hostId, you: pid || null, display: !pid, audience: !!aud,
       settings: room.settings, minPlayers: MIN_PLAYERS, maxPlayers: MAX_PLAYERS, roundChoices: ROUND_CHOICES,
-      players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, avatar: p.avatar, connected: p.connected, score: shownScore(room, p), prev: room.game && room.game.round ? (room.game.round.before[p.id] || 0) : 0 })),
+      players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, avatar: p.avatar, connected: p.connected, score: shownScore(room, p), prev: room.game && room.game.round ? (room.game.round.before[p.id] || 0) : 0, streak: p.streak || 0 })),
+      crowd: { count: [...room.audience.values()].filter(a => a.connected).length, top: [...room.audience.values()].sort((a, b) => b.score - a.score).slice(0, 5).map(a => ({ id: a.id, score: a.score })), you: aud ? aud.score : 0 },
       people: Object.fromEntries([...room.roster.entries()]),
       categories: CATEGORIES,
     };
     if (room.game && room.game.round && ['write', 'pick', 'reveal', 'standings'].includes(room.phase)) v.round = roundView(room, pid);
     if (room.phase === 'final') {
-      const ranking = [...room.players.values()].sort((a, b) => b.score - a.score).map(p => ({ id: p.id, score: p.score }));
+      const ranking = [...room.players.values()].sort((a, b) => b.score - a.score).map(p => ({ id: p.id, score: p.score, stats: p.stats }));
       const best = ranking.length ? ranking[0].score : 0;
-      v.final = { ranking, winners: ranking.filter(r => r.score === best).map(r => r.id), awards: awards(room), total: room.game.qs.length };
+      v.final = {
+        ranking, winners: ranking.filter(r => r.score === best).map(r => r.id), awards: awards(room), total: room.game.rounds,
+        audience: [...room.audience.values()].sort((a, b) => b.score - a.score).slice(0, 5).map(a => ({ id: a.id, score: a.score })),
+      };
     }
     return v;
   }
@@ -162,11 +177,22 @@ function createGameServer(opts = {}) {
   }
 
   // ---------- game flow ----------
+  const newStats = () => ({ truths: 0, fooled: 0, likes: 0, sharp: 0, bestStreak: 0, doubles: 0, halfLies: 0 });
+
   function startGame(room) {
     for (const p of [...room.players.values()]) if (!p.connected) { room.players.delete(p.id); }
-    for (const p of room.players.values()) { p.score = 0; p.stats = { truths: 0, fooled: 0, likes: 0 }; }
-    const qs = pickQuestions(room.settings.rounds, { bible: room.settings.bible, used: room.used, rnd });
-    room.game = { qs, idx: -1, round: null, funniest: [] };
+    for (const p of room.players.values()) { p.score = 0; p.streak = 0; p.stats = newStats(); }
+    for (const a of room.audience.values()) { a.score = 0; }
+    const plan = planRounds(room.settings.rounds);
+    const twin = pickTwin({ bible: room.settings.bible, used: room.used, rnd });
+    room.used.add(twin.a.id); room.used.add(twin.b.id);
+    const normals = pickQuestions(plan.length - 1, { bible: room.settings.bible, used: room.used, rnd });
+    const tq = (t, k) => ({ ...t, lies: twin.lies });
+    const slots = normals.map((q, i) => ({ q, part: 0, ...plan[i] }));
+    const last = plan[plan.length - 1];
+    slots.push({ q: tq(twin.a), part: 1, twin: { a: twin.a, b: twin.b }, ...last });
+    slots.push({ q: tq(twin.b), part: 2, twin: { a: twin.a, b: twin.b }, ...last });
+    room.game = { qs: slots, rounds: plan.length, idx: -1, round: null, funniest: [], twinFooled: new Set() };
     nextQuestion(room);
   }
 
@@ -175,16 +201,21 @@ function createGameServer(opts = {}) {
     const g = room.game;
     g.idx++;
     if (g.idx >= g.qs.length) return finish(room);
-    const q = g.qs[g.idx];
+    const slot = g.qs[g.idx];
+    const prev = g.round;
     const before = {};
     for (const p of room.players.values()) before[p.id] = p.score;
-    const dur = Math.round(T.write * room.settings.pace);
+    const speed = slot.kind === 'quick' ? 0.5 : 1;
+    const dur = Math.round(T.write * room.settings.pace * speed);
     g.round = {
-      idx: g.idx, q, mult: multiplier(g.idx, g.qs.length), participants: [...room.players.keys()],
-      lies: new Map(), picks: new Map(), likes: new Map(), suggested: new Map(), suggestedAll: new Set(),
-      options: null, before, deltas: {}, result: null, revealStartedAt: 0,
+      idx: g.idx, q: slot.q, no: slot.no, act: slot.act, kind: slot.kind, part: slot.part, twin: slot.twin || null, speed, mult: slot.mult,
+      participants: [...room.players.keys()],
+      lies: slot.part === 2 && prev ? prev.lies : new Map(), half: slot.part === 2 && prev ? prev.half : new Set(),
+      picks: new Map(), apicks: new Map(), likes: new Map(), suggested: new Map(), suggestedAll: new Set(),
+      options: null, before, deltas: {}, crowdDeltas: {}, result: null, revealStartedAt: 0,
       deadline: Date.now() + dur, duration: dur,
     };
+    if (slot.part === 2) return startPick(room); // the same lie rides into the second half of the Final Cluck
     room.phase = 'write';
     emitState(room);
     later(room, dur + T.grace, () => endWrite(room));
@@ -193,10 +224,14 @@ function createGameServer(opts = {}) {
   function endWrite(room) {
     if (room.phase !== 'write') return;
     clearTimers(room);
+    startPick(room);
+  }
+
+  function startPick(room) {
     const r = room.game.round;
     r.options = buildOptions(r.q, r.lies, { rnd });
     r.beat = false;
-    const dur = Math.round(T.pick * room.settings.pace);
+    const dur = Math.round(T.pick * room.settings.pace * r.speed);
     r.deadline = Date.now() + dur; r.duration = dur;
     room.phase = 'pick';
     emitState(room);
@@ -207,23 +242,57 @@ function createGameServer(opts = {}) {
     if (room.phase !== 'pick') return;
     clearTimers(room);
     const g = room.game, r = g.round;
-    const { pickers, deltas } = scoreRound(r.options, r.picks, r.mult);
-    const lieItems = r.options.filter(o => o.kind !== 'truth').map(o => ({ ...o, pickers: pickers[o.id] }));
+    const { pickers, deltas } = scoreRound(r.options, r.picks, r.mult, r.half);
+    const crowdPickers = Object.fromEntries(r.options.map(o => [o.id, []]));
+    for (const [aid, oid] of r.apicks) if (crowdPickers[oid]) crowdPickers[oid].push(aid);
+    const lieItems = r.options.filter(o => o.kind !== 'truth').map(o => ({ ...o, pickers: pickers[o.id], crowd: crowdPickers[o.id] }));
     lieItems.sort((a, b) => a.pickers.length - b.pickers.length || rnd() - 0.5);
     const truth = r.options.find(o => o.kind === 'truth');
     const others = r.participants.length;
     const items = [...lieItems.map(o => {
       const possible = others - o.authors.length;
-      const pts = o.kind === 'lie' ? POINTS.fooled * r.mult * o.pickers.length : 0;
-      return { ...o, fooledAll: o.kind === 'lie' && possible >= 2 && o.pickers.length >= possible, pts };
-    }), { ...truth, pickers: pickers[truth.id], fooledAll: false, pts: POINTS.truth * r.mult }];
+      const pts = o.kind === 'lie' ? Math.round(POINTS.fooled * r.mult * o.pickers.length * (o.authors.length && o.authors.every(a => r.half.has(a)) ? HALF : 1)) : 0;
+      return { ...o, fooledAll: o.kind === 'lie' && possible >= 2 && o.pickers.length >= possible, pts, half: o.kind === 'lie' && o.authors.length > 0 && o.authors.every(a => r.half.has(a)) };
+    }), { ...truth, pickers: pickers[truth.id], crowd: crowdPickers[truth.id], fooledAll: false, pts: POINTS.truth * r.mult }];
     const stages = items.map(i => (i.kind === 'truth' || i.pickers.length || i.kind === 'lie') ? T.stage : T.stageQuiet);
     r.result = { items, stages };
     r.deltas = {};
-    for (const [pid, d] of Object.entries(deltas)) {
-      const p = room.players.get(pid);
-      r.deltas[pid] = { ...d };
-      if (p) { p.score += d.truth + d.fooled; if (d.truth) p.stats.truths++; p.stats.fooled += d.fooled / (POINTS.fooled * r.mult); }
+    const D = (pid) => (r.deltas[pid] = r.deltas[pid] || { truth: 0, fooled: 0, likes: 0, streak: 0, sharp: 0, crowd: 0, double: 0 });
+    for (const [pid, d] of Object.entries(deltas)) Object.assign(D(pid), d);
+
+    // streaks and the sharp-eye bonus (only for players who took part in this question)
+    const finders = pickers[truth.id].length;
+    for (const pid of r.participants) {
+      const p = room.players.get(pid); if (!p) continue;
+      if (pickers[truth.id].includes(pid)) {
+        p.streak = (p.streak || 0) + 1;
+        p.stats.bestStreak = Math.max(p.stats.bestStreak, p.streak);
+        const sb = streakBonus(p.streak); if (sb) D(pid).streak = sb;
+        if (isSharp(finders, others)) { D(pid).sharp = POINTS.sharp; p.stats.sharp++; }
+      } else p.streak = 0;
+    }
+    // audience: each audience member who found the truth scores; each one a lie fools pays its author
+    r.crowdDeltas = {};
+    for (const o of items) {
+      if (!o.crowd || !o.crowd.length) continue;
+      for (const aid of o.crowd) {
+        const a = room.audience.get(aid); if (!a) continue;
+        if (o.kind === 'truth') { a.score += POINTS.crowdTruth; r.crowdDeltas[aid] = (r.crowdDeltas[aid] || 0) + POINTS.crowdTruth; }
+        else if (o.kind === 'lie') for (const au of o.authors) { D(au).crowd += POINTS.crowdFooled; }
+      }
+    }
+    // Final Cluck: a lie that fooled someone in both halves earns the double-cross bonus
+    const fooledAuthors = new Set();
+    for (const o of items) if (o.kind === 'lie' && o.pickers.length) o.authors.forEach(a => fooledAuthors.add(a));
+    if (r.part === 1) g.twinFooled = fooledAuthors;
+    if (r.part === 2) for (const a of fooledAuthors) if (g.twinFooled.has(a)) D(a).double = POINTS.doubleCross;
+    // apply
+    for (const [pid, d] of Object.entries(r.deltas)) {
+      const p = room.players.get(pid); if (!p) continue;
+      p.score += d.truth + d.fooled + d.streak + d.sharp + d.crowd + d.double;
+      if (d.truth) p.stats.truths++;
+      if (d.double) p.stats.doubles++;
+      p.stats.fooled += Math.round(d.fooled / (POINTS.fooled * r.mult * (r.half.has(pid) ? HALF : 1)));
     }
     r.revealStartedAt = Date.now();
     room.phase = 'reveal';
@@ -242,7 +311,7 @@ function createGameServer(opts = {}) {
       if (!n) continue;
       for (const a of o.authors) {
         const p = room.players.get(a);
-        r.deltas[a] = r.deltas[a] || { truth: 0, fooled: 0, likes: 0 };
+        r.deltas[a] = r.deltas[a] || { truth: 0, fooled: 0, likes: 0, streak: 0, sharp: 0, crowd: 0, double: 0 };
         r.deltas[a].likes += likeBonus(n);
         if (p) { p.score += likeBonus(n); p.stats.likes += n; }
       }
@@ -251,7 +320,7 @@ function createGameServer(opts = {}) {
     room.phase = 'standings';
     emitState(room);
     const last = g.idx >= g.qs.length - 1;
-    later(room, last ? T.standings * 0.8 : T.standings, () => nextQuestion(room));
+    later(room, last ? T.standings * 0.8 : (r.part === 1 ? T.standings * 0.6 : T.standings), () => nextQuestion(room));
   }
 
   function finish(room) {
@@ -278,6 +347,7 @@ function createGameServer(opts = {}) {
 
   // ---------- sockets ----------
   io.on('connection', (socket) => {
+    socket.emit('hello', { boot: BOOT });
     let room = null; let me = null; let isDisplay = false;
 
     function attach(r, p) {
@@ -334,6 +404,25 @@ function createGameServer(opts = {}) {
       if (!r) return ack({ error: 'No room with that code. Double-check it?' });
       const pid = String(data && data.playerId || '');
       if (pid && r.kicked.has(pid)) return ack({ error: 'The host removed you from this room.' });
+      const existingA = pid && r.audience.get(pid);
+      if (existingA) {
+        attach(r, existingA);
+        ack({ ok: true, code, you: existingA.id, rejoined: true, audience: true });
+        emitState(r);
+        return;
+      }
+      if (data && data.audience === true) {
+        if (r.audience.size >= MAX_AUDIENCE) return ack({ error: 'The audience section is full.' });
+        if (!cleanName(data && data.name)) return ack({ error: 'Pick a nickname first.' });
+        const a = makePlayer(data); a.aud = true;
+        const taken = new Set([...r.players.values(), ...r.audience.values()].map(x => x.name.toLowerCase()));
+        let n = a.name, k = 2; while (taken.has(n.toLowerCase())) n = `${a.name.slice(0, 13)} ${k++}`; a.name = n;
+        r.audience.set(a.id, a);
+        attach(r, a);
+        ack({ ok: true, code, you: a.id, audience: true });
+        emitState(r);
+        return;
+      }
       const existing = pid && r.players.get(pid);
       if (existing) {
         if (existing.connected && existing.socketId && existing.socketId !== socket.id) {
@@ -410,9 +499,13 @@ function createGameServer(opts = {}) {
       const text = cleanLine(data && data.text, LIE_MAX);
       if (!text) return cb({ error: 'Write a lie first!', code: 'empty' });
       if (isProfane(text)) return cb({ error: 'Let\'s keep it family-friendly. Try another!', code: 'profane' });
-      if (tooClose(text, r.q.answer, r.q.alts)) return cb({ error: 'That\'s too close to the truth! Try a different lie.', code: 'close' });
+      const truths = r.part ? [r.twin.a, r.twin.b] : [r.q];
+      if (truths.some(t => tooClose(text, t.answer, t.alts))) return cb({ error: 'That\'s too close to the truth! Try a different lie.', code: 'close' });
       r.lies.set(me.id, text);
-      cb({ ok: true, text });
+      // an untouched "Lie for me" suggestion pays half
+      const sug = r.suggested.get(me.id);
+      if (sug && [...sug].some(l => (normalize(l) || l) === (normalize(text) || text))) r.half.add(me.id); else r.half.delete(me.id);
+      cb({ ok: true, text, half: r.half.has(me.id) });
       emitState(room);
       checkProgress(room);
     });
@@ -421,7 +514,7 @@ function createGameServer(opts = {}) {
       if (!room || !me || room.phase !== 'write') return;
       const r = room.game.round;
       if (Date.now() > r.deadline) return;
-      if (r.lies.delete(me.id)) { r.beat = false; emitState(room); }
+      if (r.lies.delete(me.id)) { r.half.delete(me.id); r.beat = false; emitState(room); }
     });
 
     socket.on('suggest', (_d, ack) => {
@@ -442,6 +535,11 @@ function createGameServer(opts = {}) {
       const cb = typeof ack === 'function' ? ack : () => {};
       if (!room || !me || room.phase !== 'pick') return cb({ error: 'Not picking right now.' });
       const r = room.game.round;
+      if (me.aud) { // the audience votes too, on their own scoreboard
+        const ao = r.options.find(x => x.id === (data && data.optionId));
+        if (!ao) return cb({ error: 'Pick one of the answers.' });
+        r.apicks.set(me.id, ao.id); cb({ ok: true }); emitState(room); return;
+      }
       if (!r.participants.includes(me.id)) return cb({ error: 'You jump in on the next question!' });
       const o = r.options.find(x => x.id === (data && data.optionId));
       if (!o) return cb({ error: 'Pick one of the answers.' });
@@ -455,7 +553,7 @@ function createGameServer(opts = {}) {
     socket.on('like', (data) => {
       if (!room || !me || room.phase !== 'reveal') return;
       const r = room.game.round;
-      if (!r.participants.includes(me.id)) return;
+      if (!r.participants.includes(me.id) && !me.aud) return;
       const o = r.options.find(x => x.id === (data && data.optionId));
       if (!o || o.kind !== 'lie' || o.authors.includes(me.id)) return;
       const set = r.likes.get(o.id) || new Set();
@@ -483,7 +581,8 @@ function createGameServer(opts = {}) {
       if (!room || !me || room.hostId !== me.id || room.phase !== 'final') return;
       clearTimers(room);
       room.phase = 'lobby'; room.game = null;
-      for (const p of [...room.players.values()]) { if (!p.connected) room.players.delete(p.id); else p.score = 0; }
+      for (const p of [...room.players.values()]) { if (!p.connected) room.players.delete(p.id); else { p.score = 0; p.streak = 0; } }
+      for (const a of room.audience.values()) a.score = 0;
       emitState(room);
     });
 
@@ -500,6 +599,7 @@ function createGameServer(opts = {}) {
       detach();
       room = null; me = null;
       p.connected = false; p.socketId = null; p.offlineSince = Date.now();
+      if (p.aud) { emitState(r); return; }
       if (r.phase === 'lobby') {
         const remove = () => { if (!p.connected && r.phase === 'lobby' && r.players.get(p.id) === p) { r.players.delete(p.id); fixHost(r); emitState(r); cleanupMaybe(r); } };
         if (intentional) remove(); else p.dropTimer = setTimeout(remove, 15000); // allow refresh/reconnect
@@ -540,5 +640,8 @@ function createGameServer(opts = {}) {
 if (require.main === module) {
   const g = createGameServer();
   g.listen().then(port => console.log(`Truth or Cluck running on http://localhost:${port}`));
+  // be polite on a deploy: tell everyone the coop is restarting so phones can explain it instead of just freezing
+  const bye = () => { try { g.io.emit('notice', { restarting: true }); } catch { /* ignore */ } setTimeout(() => process.exit(0), 1200); };
+  process.on('SIGTERM', bye); process.on('SIGINT', bye);
 }
 module.exports = { createGameServer, MAX_PLAYERS };

@@ -19,6 +19,7 @@ class Client {
     this.socket = io(url, { transports: ['websocket'], forceNew: true, reconnection: false });
     this.state = null; this.states = []; this.kicked = null; this.waiters = [];
     this.socket.on('state', (s) => { this.state = s; this.states.push(s.phase); this.waiters = this.waiters.filter(w => !w(s)); });
+    this.hello = null; this.socket.on('hello', (h) => { this.hello = h; });
     this.socket.on('kicked', (k) => { this.kicked = k; });
   }
   ready() { return new Promise((res) => this.socket.connected ? res() : this.socket.on('connect', res)); }

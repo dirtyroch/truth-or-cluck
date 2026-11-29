@@ -1,7 +1,8 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { buildOptions, scoreRound, multiplier, POINTS, likeBonus } = require('../lib/game');
+const { buildOptions, scoreRound, planRounds, streakBonus, isSharp, POINTS, likeBonus } = require('../lib/game');
+const { tooClose } = require('../lib/text');
 const { pickQuestions, BANK } = require('../lib/questions');
 
 const Q = { answer: 'Waco', alts: [], lies: ['Tyler', 'Abilene', 'Amarillo', 'Lubbock'] };
@@ -61,12 +62,43 @@ test('scoring: shared lies pay every author per player fooled; multiplier applie
   assert.equal(deltas.d.truth, 1000);
 });
 
-test('final round is worth double, earlier rounds are not', () => {
-  assert.equal(multiplier(0, 7), 1);
-  assert.equal(multiplier(5, 7), 1);
-  assert.equal(multiplier(6, 7), 2);
-  assert.equal(multiplier(0, 1), 1);
+test('acts: x1, then x2, and the last round is the x3 Final Cluck; one Quickdraw mid-game on 7+ rounds', () => {
+  const kinds = (n) => planRounds(n).map(r => r.mult + (r.kind === 'quick' ? 'q' : r.kind === 'twin' ? 'T' : '')).join(' ');
+  assert.equal(kinds(5), '1 1 2 2 3T');
+  assert.equal(kinds(7), '1 1 1q 2 2 2 3T');
+  assert.equal(kinds(10), '1 1 1 1 1q 2 2 2 2 3T');
+  assert.equal(planRounds(7).filter(r => r.kind === 'quick').length, 1);
+  assert.equal(planRounds(5).filter(r => r.kind === 'quick').length, 0);
   assert.equal(likeBonus(3), 300);
+});
+
+test('streak bonus grows +100 a round and caps at +300; first truth earns none', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 9].map(streakBonus), [0, 0, 100, 200, 300, 300, 300]);
+});
+
+test('sharp eye: needs 3+ players and at most a third of them finding the truth', () => {
+  assert.equal(isSharp(1, 3), true);
+  assert.equal(isSharp(2, 6), true);
+  assert.equal(isSharp(3, 6), false);
+  assert.equal(isSharp(1, 2), false);
+  assert.equal(isSharp(0, 6), false);
+});
+
+test('"Lie for me" lies pay half', () => {
+  const q = { answer: 'seven', alts: [], lies: ['x1', 'x2', 'x3', 'x4'] };
+  const lies = new Map([['a', 'five'], ['b', 'nine']]);
+  const opts = buildOptions(q, lies, { rnd: () => 0.3 });
+  const five = opts.find(o => o.text === 'five'), nine = opts.find(o => o.text === 'nine');
+  const picks = new Map([['c', five.id], ['d', nine.id], ['e', nine.id]]);
+  const { deltas } = scoreRound(opts, picks, 2, new Set(['b']));
+  assert.equal(deltas.a.fooled, 500);          // 250 x2, one fooled
+  assert.equal(deltas.b.fooled, 500);          // (250 x2) x2 fooled, halved
+});
+
+test('numbers are never typos of each other, so a one-digit-off lie is accepted', () => {
+  assert.equal(tooClose('60,000', '6,000'), false);
+  assert.equal(tooClose('6000', '6,000'), true);
+  assert.equal(tooClose('1921', '1920'), false);
 });
 
 test('question picker: right count, no repeats, no back-to-back categories, bible toggle, remembers used', () => {
