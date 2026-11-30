@@ -768,6 +768,21 @@
     };
   }
 
+  // TV: nothing scrolls on a TV, so shrink the stage to fit whatever the screen is showing
+  function fitTV() {
+    const app = $('#app'); if (!isTV || !app) return;
+    app.style.zoom = 1;
+    const top = app.getBoundingClientRect().top + window.scrollY;
+    const avail = window.innerHeight - top - 70, need = app.scrollHeight;
+    const z = need > avail ? Math.max(.55, avail / need) : 1;
+    app.style.zoom = z < .995 ? z.toFixed(3) : 1;
+  }
+  if (isTV) {
+    let q = 0; const sched = () => { cancelAnimationFrame(q); q = requestAnimationFrame(fitTV); };
+    new MutationObserver(sched).observe($('#app'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+    window.addEventListener('resize', sched); setInterval(fitTV, 800); sched();
+  }
+
   buildHome();
   wireAudioPanel();
   window.TC = { state: () => S.st, drawShare };
