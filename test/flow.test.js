@@ -15,10 +15,12 @@ const truthOf = (c) => null;
 /** play one question: everybody writes a distinct lie, then picks (truthPickers pick the truth) */
 async function playQuestion(clients, { truthPickers = [], tag = 'a' } = {}) {
   const host = clients[0];
-  await Promise.all(clients.map(c => c.phase('write')));
-  for (const [i, c] of clients.entries()) {
-    const r = await c.emit('lie', { text: `zebra ${tag} ${c.name} ${i}`, idx: c.state.round.idx });
-    assert.ok(r.ok, JSON.stringify(r));
+  await Promise.all(clients.map(c => c.until(st => st.phase === 'write' || st.phase === 'pick')));
+  if (host.state.phase === 'write') {
+    for (const [i, c] of clients.entries()) {
+      const r = await c.emit('lie', { text: `zebra ${tag} ${c.name} ${i}`, idx: c.state.round.idx });
+      assert.ok(r.ok, JSON.stringify(r));
+    }
   }
   await Promise.all(clients.map(c => c.phase('pick')));
   const view = host.state.round.options;
@@ -77,7 +79,7 @@ test('too-close lies are rejected with a friendly message, then accepted once ch
     const q = BANK.find(x => x.text === cs[0].state.round.text);
     const r1 = await cs[1].emit('lie', { text: q.answer.toUpperCase() + '!' });
     assert.equal(r1.code, 'close'); assert.match(r1.error, /too close/);
-    const r1b = await cs[1].emit('lie', { text: q.alts[0] || q.answer + 's' });
+    const r1b = await cs[1].emit('lie', { text: q.alts[0] || q.answer });
     assert.equal(r1b.code, 'close');
     const r2 = await cs[1].emit('lie', { text: 'definitely a flamingo' });
     assert.ok(r2.ok);
@@ -170,25 +172,26 @@ test('autosubmit: a lie that arrives right at the deadline still counts, empty o
   });
 });
 
-test('final round is worth double', async (t) => {
+test('acts: x1, x1, x2, x2 and a two-question x3 Final Cluck in a 5-round game', async (t) => {
   await withServer(t, {}, async (s, track) => {
     const cs = await lobby(s.url, 3); cs.forEach(track);
     await cs[0].emit('settings', { rounds: 5 });
     await cs[0].emit('start');
-    const mults = [];
-    const truths = [];
-    for (let i = 0; i < 5; i++) {
-      await Promise.all(cs.map(c => c.until(st => st.phase === 'write' && st.round.idx === i)));
-      mults.push(cs[0].state.round.mult);
+    const mults = [], truths = [], parts = [];
+    for (let i = 0; i < 6; i++) {
+      await Promise.all(cs.map(c => c.until(st => (st.phase === 'write' || st.phase === 'pick') && st.round.idx === i)));
+      mults.push(cs[0].state.round.mult); parts.push(cs[0].state.round.part);
       await playQuestion(cs, { truthPickers: ['Ava'], tag: String(i) });
       await cs[0].phase('standings');
       truths.push(cs[0].state.round.deltas[cs[0].playerId].truth);
     }
-    assert.deepEqual(mults, [1, 1, 1, 1, 2]);
-    assert.deepEqual(truths, [500, 500, 500, 500, 1000]);
+    assert.deepEqual(mults, [1, 1, 2, 2, 3, 3]);
+    assert.deepEqual(parts, [0, 0, 0, 0, 1, 2]);
+    assert.deepEqual(truths, [500, 500, 1000, 1000, 1500, 1500]);
     await cs[0].phase('final');
+    assert.equal(cs[0].state.final.total, 5);
     const ava = cs[0].state.players.find(p => p.name === 'Ava');
-    assert.ok(ava.score >= 3000);
+    assert.ok(ava.score >= 6000, 'score ' + ava.score);
   });
 });
 

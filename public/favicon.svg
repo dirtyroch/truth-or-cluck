@@ -1,1 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#16203a"/><g stroke="#141a2e" stroke-width="2.5" stroke-linejoin="round"><path d="M22 20c-3-8 2-12 6-8 1-6 8-6 9 0 4-4 9 0 6 8z" fill="#ff5a4a"/><circle cx="32" cy="36" r="17" fill="#fff8ec"/><path d="M45 34l11 4-11 5z" fill="#ffb238"/><path d="M34 46c0 6 6 6 6 0z" fill="#ff5a4a"/></g><circle cx="38" cy="32" r="3.6" fill="#141a2e"/><circle cx="39.2" cy="30.8" r="1.2" fill="#fff"/><path d="M33 26l9 2" stroke="#141a2e" stroke-width="2.4" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#16203a"/>
+  <defs>
+    <linearGradient id="rf-body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a6b"/><stop offset=".55" stop-color="#ff6a45"/><stop offset="1" stop-color="#d9402b"/></linearGradient>
+    <linearGradient id="rf-belly" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6e2"/><stop offset="1" stop-color="#ffe0ae"/></linearGradient>
+    <linearGradient id="rf-comb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b5b"/><stop offset="1" stop-color="#d63a2d"/></linearGradient>
+    <linearGradient id="rf-t1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ee7c4"/><stop offset="1" stop-color="#1fa98a"/></linearGradient>
+    <linearGradient id="rf-t2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#f5a623"/></linearGradient>
+    <linearGradient id="hat-crown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a066"/><stop offset="1" stop-color="#b9763a"/></linearGradient>
+    <linearGradient id="hat-brim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3b073"/><stop offset="1" stop-color="#b9763a"/></linearGradient>
+    <linearGradient id="rf-t3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fa2ff"/><stop offset="1" stop-color="#5a4fd8"/></linearGradient>
+  </defs>
+  <symbol id="sheriff" viewBox="-14 -52 244 284">
+    <use href="#rooster" x="0" y="0" width="220" height="230"/>
+    <g stroke="#141a2e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <!-- bandana -->
+      <path d="M124 104L182 104 156 140z" fill="#d63a2d"/>
+      <circle cx="146" cy="112" r="2.6" fill="#fff" stroke="none"/><circle cx="160" cy="114" r="2.6" fill="#fff" stroke="none"/><circle cx="154" cy="126" r="2.6" fill="#fff" stroke="none"/>
+      <!-- star badge -->
+      <path d="M104 150l5.6 11.6 12.8 1.8-9.2 9 2.2 12.7L104 179l-11.4 6 2.2-12.7-9.2-9 12.8-1.8z" fill="#ffd43b" stroke-width="3.5"/>
+      <!-- cowboy hat -->
+      <g transform="rotate(-7 156 42)">
+        <path d="M128 42C126 14 134 -12 156 -14c22 2 30 28 28 56z" fill="url(#hat-crown)"/>
+        <path d="M133 -2c8 8 18 8 22 -2 4 10 16 10 26 0" fill="none" stroke-width="3.5"/>
+        <path d="M128 28c14 8 42 8 56 0l1 12c-14 8 -42 8 -58 0z" fill="#8b3a2b" stroke-width="4"/>
+        <path d="M92 42c4 14 36 10 64 10s60 4 64-12c-10-8-26 0-64 0S104 32 92 42z" fill="url(#hat-brim)"/>
+        <path d="M150 33l2.4 5 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4-3.9-3.8 5.4-.8z" fill="#ffd43b" stroke-width="2"/>
+      </g>
+    </g>
+  </symbol>
+  <symbol id="rooster" viewBox="0 0 220 230">
+    <ellipse cx="108" cy="221" rx="52" ry="7" fill="#000" opacity=".25"/>
+    <g stroke="#141a2e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <!-- tail feathers -->
+      <path d="M62 150C26 140 6 100 14 52 40 76 60 96 84 122z" fill="url(#rf-t3)"/>
+      <path d="M62 160C20 164 -2 130 4 96 30 108 54 126 80 140z" fill="url(#rf-t1)"/>
+      <path d="M66 138C40 118 34 78 52 46 68 76 82 96 96 112z" fill="url(#rf-t2)"/>
+      <!-- legs -->
+      <path d="M96 190v22M126 190v22" stroke="#e78a1b" stroke-width="7" fill="none"/>
+      <path d="M84 214h22M114 214h22" stroke="#e78a1b" stroke-width="7" fill="none"/>
+      <!-- body -->
+      <path d="M62 140C62 98 92 78 128 80c36 2 58 30 56 66-2 32-28 48-62 48S62 176 62 140z" fill="url(#rf-body)"/>
+      <path d="M104 118c24-4 52 6 58 34 4 20-14 38-40 38-18 0-30-12-30-30 0-20 4-38 12-42z" fill="url(#rf-belly)" stroke="none"/>
+      <!-- wing -->
+      <path d="M76 128c10-14 34-14 42 4 6 14-4 32-22 34-14 1-26-10-26-22 0-6 2-12 6-16z" fill="#ff8a5b"/>
+      <path d="M86 140c6-6 16-4 20 4" fill="none" stroke-width="3.5"/>
+      <!-- head -->
+      <circle cx="152" cy="72" r="40" fill="url(#rf-body)"/>
+      <!-- comb -->
+      <path d="M126 46c-10-10-4-26 8-24 2-12 20-14 24-2 12-6 24 6 18 18-4 6-12 8-18 4-10 6-24 6-32 4z" fill="url(#rf-comb)"/>
+      <!-- beak -->
+      <path d="M186 66l28 10-26 14z" fill="#ffc83d"/>
+      <path d="M188 78l24-1" stroke-width="3" fill="none"/>
+      <!-- wattle -->
+      <path d="M180 94c-4 16 6 24 16 18 6-8 0-20-8-24z" fill="url(#rf-comb)"/>
+    </g>
+    <!-- sly eye -->
+    <ellipse cx="164" cy="66" rx="12" ry="13.5" fill="#fff" stroke="#141a2e" stroke-width="4"/>
+    <circle cx="168" cy="67" r="6.4" fill="#141a2e"/>
+    <circle cx="170.4" cy="64.4" r="2.2" fill="#fff"/>
+    <path d="M148 50l30 6" stroke="#141a2e" stroke-width="5.5" stroke-linecap="round"/>
+    <ellipse cx="150" cy="86" rx="8.5" ry="5" fill="#ff5a6a" opacity=".5"/>
+    <ellipse cx="120" cy="108" rx="6" ry="16" fill="#fff" opacity=".28" transform="rotate(18 120 108)"/>
+  </symbol>
+<use href="#sheriff" x="4" y="2" width="56" height="60"/></svg>

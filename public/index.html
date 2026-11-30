@@ -21,8 +21,28 @@
     <linearGradient id="rf-comb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b5b"/><stop offset="1" stop-color="#d63a2d"/></linearGradient>
     <linearGradient id="rf-t1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ee7c4"/><stop offset="1" stop-color="#1fa98a"/></linearGradient>
     <linearGradient id="rf-t2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#f5a623"/></linearGradient>
+    <linearGradient id="hat-crown" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a066"/><stop offset="1" stop-color="#b9763a"/></linearGradient>
+    <linearGradient id="hat-brim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3b073"/><stop offset="1" stop-color="#b9763a"/></linearGradient>
     <linearGradient id="rf-t3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fa2ff"/><stop offset="1" stop-color="#5a4fd8"/></linearGradient>
   </defs>
+  <symbol id="sheriff" viewBox="-14 -52 244 284">
+    <use href="#rooster" x="0" y="0" width="220" height="230"/>
+    <g stroke="#141a2e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <!-- bandana -->
+      <path d="M124 104L182 104 156 140z" fill="#d63a2d"/>
+      <circle cx="146" cy="112" r="2.6" fill="#fff" stroke="none"/><circle cx="160" cy="114" r="2.6" fill="#fff" stroke="none"/><circle cx="154" cy="126" r="2.6" fill="#fff" stroke="none"/>
+      <!-- star badge -->
+      <path d="M104 150l5.6 11.6 12.8 1.8-9.2 9 2.2 12.7L104 179l-11.4 6 2.2-12.7-9.2-9 12.8-1.8z" fill="#ffd43b" stroke-width="3.5"/>
+      <!-- cowboy hat -->
+      <g transform="rotate(-7 156 42)">
+        <path d="M128 42C126 14 134 -12 156 -14c22 2 30 28 28 56z" fill="url(#hat-crown)"/>
+        <path d="M133 -2c8 8 18 8 22 -2 4 10 16 10 26 0" fill="none" stroke-width="3.5"/>
+        <path d="M128 28c14 8 42 8 56 0l1 12c-14 8 -42 8 -58 0z" fill="#8b3a2b" stroke-width="4"/>
+        <path d="M92 42c4 14 36 10 64 10s60 4 64-12c-10-8-26 0-64 0S104 32 92 42z" fill="url(#hat-brim)"/>
+        <path d="M150 33l2.4 5 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4-3.9-3.8 5.4-.8z" fill="#ffd43b" stroke-width="2"/>
+      </g>
+    </g>
+  </symbol>
   <symbol id="rooster" viewBox="0 0 220 230">
     <ellipse cx="108" cy="221" rx="52" ry="7" fill="#000" opacity=".25"/>
     <g stroke="#141a2e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
@@ -61,20 +81,35 @@
 
 <header class="topbar">
   <a class="brand" href="/" aria-label="Truth or Cluck home">
-    <svg class="brand-mark" viewBox="0 0 220 230" aria-hidden="true"><use href="#rooster"/></svg>
-    <span class="brand-word">Truth <span class="or-w">or</span> <span class="cl-w">Cluck</span></span>
+    <svg class="brand-mark" viewBox="-14 -52 244 284" aria-hidden="true"><use href="#sheriff"/></svg>
+    <span class="brand-word">Truth <span class="or-w">or</span> <span class="cl-w">Cluck</span><span class="star" aria-hidden="true">★</span></span>
   </a>
   <div class="topbar-right">
     <span id="room-chip" class="chip hidden"></span>
-    <button id="sound-btn" class="icon-btn" title="Sound on/off" aria-label="Sound on or off" aria-pressed="true">🔊</button>
+    <button id="sound-btn" class="icon-btn" title="Sound settings" aria-label="Sound settings" aria-haspopup="dialog" aria-expanded="false">🔊</button>
   </div>
 </header>
+
+<div id="audio-panel" class="audio-panel hidden" role="dialog" aria-label="Sound settings">
+  <div class="ap-head"><b>Sound</b><button id="ap-close" class="ap-x" aria-label="Close">✕</button></div>
+  <label class="ap-row"><input type="checkbox" id="ap-music"><span>🎵 Music</span><input type="range" id="ap-music-vol" min="0" max="1" step="0.05" aria-label="Music volume"></label>
+  <label class="ap-row"><input type="checkbox" id="ap-sfx"><span>🔔 Effects</span><input type="range" id="ap-sfx-vol" min="0" max="1" step="0.05" aria-label="Effects volume"></label>
+  <label class="ap-row"><input type="checkbox" id="ap-voice"><span>🤠 Narrator</span><input type="range" id="ap-voice-vol" min="0" max="1" step="0.05" aria-label="Narrator volume"></label>
+  <label class="ap-row ap-phone" id="ap-phone-row"><input type="checkbox" id="ap-phone"><span>📱 Play music on this phone too</span></label>
+  <p class="ap-note" id="ap-note"></p>
+  <button id="ap-test" class="btn btn-small btn-yellow" type="button">🐔 Test sound</button>
+</div>
+<div id="splash" class="splash hidden" aria-hidden="true"><div class="splash-in"><svg class="splash-mascot" viewBox="-14 -52 244 284"><use href="#sheriff"/></svg><div class="splash-kicker" id="splash-kicker"></div><div class="splash-title" id="splash-title"></div><div class="splash-sub" id="splash-sub"></div></div></div>
+<div id="caption" class="caption hidden" aria-live="polite"><span class="cap-who">🤠 Sheriff Cluck</span><span id="caption-text"></span></div>
+<div id="tv-sheriff" class="tv-sheriff" aria-hidden="true"><svg viewBox="-14 -52 244 284"><use href="#sheriff"/></svg></div>
+<div id="tv-corner" class="tv-corner hidden" aria-hidden="true"><img id="tv-qr" alt="" width="120" height="120"><div><div class="lbl">Join / watch</div><div id="tv-code" class="tv-code"></div></div></div>
+<div id="restart-modal" class="modal hidden" role="alertdialog" aria-labelledby="rm-title"><div class="modal-card card"><svg class="splash-mascot sm" viewBox="-14 -52 244 284"><use href="#sheriff"/></svg><h2 id="rm-title">The coop restarted</h2><p id="rm-text">We updated the game, so your old room closed. Nobody did anything wrong. Start a fresh room and your friends can hop back in.</p><button id="rm-new" class="btn btn-primary btn-xl full" type="button">🐓 Start a new room</button><button id="rm-close" class="btn btn-ghost btn-small" type="button">Close</button></div></div>
 
 <main id="app">
   <!-- HOME -->
   <section id="screen-home" class="screen">
     <div class="hero">
-      <figure class="mascot" aria-label="A sly cartoon rooster"><svg viewBox="0 0 220 230" aria-hidden="true"><use href="#rooster"/></svg></figure>
+      <figure class="mascot" id="mascot" aria-label="Sheriff Cluck, a cartoon rooster in a cowboy hat" title="Psst. Tap me."><svg viewBox="-14 -52 244 284" aria-hidden="true"><use href="#sheriff"/></svg><figcaption class="mascot-say" id="mascot-say"></figcaption></figure>
       <div class="hero-text">
         <h1 class="hero-title"><span class="w1">Bluff it.</span> <span class="w2">Pick it.</span> <span class="w3">Crow about it.</span></h1>
         <p class="hero-sub">A fake-answer trivia party for 2–10 friends. Each question has a blank. Write a lie so good it fools everyone, then try to spot the real answer.</p>
@@ -98,6 +133,7 @@
           <input id="code-input" class="input code-input" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" spellcheck="false">
           <button class="btn btn-mint" type="submit">Join</button>
         </form>
+        <label class="aud-check"><input type="checkbox" id="aud-input"><span>🎟️ Join as <b>audience</b> (vote and cheer without writing lies)</span></label>
       </div>
       <p id="home-error" class="error" role="alert"></p>
     </div>
@@ -106,9 +142,9 @@
       <li><b>1</b><span>A question appears with a blank. The real answer is something weird.</span></li>
       <li><b>2</b><span>Everyone writes a believable fake. Stuck? Tap <em>Lie for me</em>.</span></li>
       <li><b>3</b><span>All the answers get shuffled together. Spot the truth and don't fall for a lie.</span></li>
-      <li><b>4</b><span>Points for finding the truth and for every friend you fool. Final question counts double!</span></li>
+      <li><b>4</b><span>Points for the truth and for every friend you fool. Acts get bigger, and the Final Cluck is worth triple!</span></li>
     </ol>
-    <p class="foot">A Roch Games party game · Jesus loves you ♥</p>
+    <p class="foot">★ A Roch Games party game, made in Texas style ★ Jesus loves you ♥</p>
   </section>
 
   <!-- TV LANDING -->
@@ -118,6 +154,7 @@
 
   <!-- LOBBY -->
   <section id="screen-lobby" class="screen hidden">
+    <h2 class="tv-only tv-hero">Grab your phone and join the herd! <span>Scan the code or visit the address below.</span></h2>
     <div class="lobby-grid">
       <div class="card">
         <div class="code-box">
@@ -135,13 +172,14 @@
         </div>
         <div class="players-head">
           <h2>Players <span id="player-count" class="muted"></span></h2>
+          <span id="crowd-line" class="crowd-line hidden"></span>
         </div>
         <ul id="player-list" class="player-list"></ul>
       </div>
       <div class="card settings-card">
         <h2>Game setup</h2>
         <p id="settings-note" class="muted small"></p>
-        <div class="lbl">Questions</div>
+        <div class="lbl">Rounds <span class="muted small" style="text-transform:none;letter-spacing:0">(the last one is the two-question Final Cluck)</span></div>
         <div id="rounds-list" class="seg"></div>
         <div class="lbl">Pace</div>
         <div id="pace-list" class="seg"></div>
@@ -158,7 +196,10 @@
           <span>Find the truth <i>+500</i></span>
           <span>Fool a friend <i>+250</i></span>
           <span>Funniest lie 👍 <i>+100 each</i></span>
-          <span>Last question <i>×2</i></span>
+          <span>Truth streak 🔥 <i>+100, +200…</i></span>
+          <span>Sharp eye 🎯 <i>+150</i></span>
+          <span>Act 2 <i>×2</i></span>
+          <span>Final Cluck <i>×3</i></span>
         </div>
       </div>
     </div>
@@ -170,10 +211,11 @@
     <div class="qhead">
       <span class="pill" id="w-count"></span>
       <span class="pill cat" id="w-cat"></span>
+      <span class="pill act hidden" id="w-act"></span>
       <span class="pill mult hidden" id="w-mult">FINAL ×2</span>
       <div class="timer" id="w-timer"><div class="timer-fill"></div><span class="timer-text"></span></div>
     </div>
-    <div class="card qcard"><div id="w-question" class="question"></div></div>
+    <div class="card qcard"><div id="w-twin-tag" class="twin-tag hidden"></div><div id="w-question" class="question"></div><div id="w-question2" class="question q2 hidden"></div></div>
     <div id="w-form" class="card write-card">
       <label class="lbl" for="w-input">Write a lie that sounds true</label>
       <div class="input-wrap"><input id="w-input" class="input input-lg" maxlength="42" autocomplete="off" autocapitalize="sentences" placeholder="Make it believable…"><span id="w-chars" class="chars">0/42</span></div>
@@ -189,6 +231,7 @@
       <button id="w-edit" class="btn btn-small btn-ghost" type="button">✏️ Edit</button>
     </div>
     <div id="w-note" class="card note-card hidden"></div>
+    <p id="w-half" class="half-note hidden">🐔 Using “Lie for me” as-is pays <b>half</b>. Tweak it to make it yours!</p>
     <div class="who-head"><span id="w-who-label"></span></div>
     <ul id="w-who" class="who-row"></ul>
     <button class="btn btn-small btn-ghost host-only skip" data-skip>⏭ Skip ahead</button>
@@ -199,10 +242,11 @@
     <div class="qhead">
       <span class="pill" id="p-count"></span>
       <span class="pill cat" id="p-cat"></span>
+      <span class="pill act hidden" id="p-act"></span>
       <span class="pill mult hidden" id="p-mult">FINAL ×2</span>
       <div class="timer" id="p-timer"><div class="timer-fill"></div><span class="timer-text"></span></div>
     </div>
-    <div class="card qcard"><div id="p-question" class="question"></div></div>
+    <div class="card qcard"><div id="p-twin-tag" class="twin-tag hidden"></div><div id="p-question" class="question"></div></div>
     <p id="p-help" class="help">Which one is the <b>real</b> answer? One of these is true. The rest are lies from your friends (and the coop).</p>
     <ul id="p-options" class="options"></ul>
     <p id="p-status" class="status"></p>
@@ -215,6 +259,7 @@
     <div class="qhead">
       <span class="pill" id="r-count"></span>
       <span class="pill cat" id="r-cat"></span>
+      <span class="pill act hidden" id="r-act"></span>
       <span class="pill mult hidden" id="r-mult">FINAL ×2</span>
     </div>
     <div class="card qcard"><div id="r-question" class="question"></div></div>
@@ -242,8 +287,10 @@
     </div>
     <div id="f-podium" class="podium"></div>
     <div id="f-awards" class="awards"></div>
+    <div id="f-crowd" class="card crowd-card hidden"></div>
     <div class="card board-card"><ol id="f-board" class="board"></ol></div>
     <div class="final-actions">
+      <button id="share-img" class="btn btn-yellow btn-xl">📸 Share results</button>
       <button id="again-btn" class="btn btn-primary btn-xl host-only">🔁 Play again</button>
       <span class="muted guest-only">The host can start another game.</span>
       <button id="final-leave" class="btn btn-ghost btn-small">Leave room</button>
@@ -251,13 +298,14 @@
   </section>
 </main>
 
+<div id="share-modal" class="modal hidden" role="dialog" aria-label="Share your results"><div class="modal-card card"><canvas id="share-canvas" width="1080" height="1350"></canvas><div class="share-actions"><button id="share-go" class="btn btn-primary" type="button">📤 Share</button><button id="share-save" class="btn btn-mint" type="button">⬇️ Save picture</button><button id="share-close" class="btn btn-ghost" type="button">Close</button></div></div></div>
 <div id="floaters" class="floaters" aria-hidden="true"></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div id="toast" class="toast" role="status"></div>
 <div id="banner" class="banner hidden" role="alert"></div>
 
 <script src="/socket.io/socket.io.js"></script>
-<script src="/sfx.js"></script>
+<script src="/audio.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>
