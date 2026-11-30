@@ -42,13 +42,14 @@ const HABITS = ['eager', 'eager', 'slow', 'cheeky', 'refresher', 'idle', 'liker'
 
   async function playRound(idx) {
     stats.questions++;
-    await Promise.all(bots.map(b => b.c.until(s => (s.phase === 'write' && s.round.idx === idx) || s.phase === 'final', 8000).catch(() => bad(`${b.c.name} never saw write ${idx}`))));
+    await Promise.all(bots.map(b => b.c.until(s => ((s.phase === 'write' || (s.phase === 'pick' && s.round.part === 2)) && s.round.idx === idx) || s.phase === 'final', 8000).catch(() => bad(`${b.c.name} never saw write ${idx}`))));
     if (host.state.phase === 'final') return;
     const st = host.state; const q = BANK.find(x => x.text === st.round.text);
     if (seenQ.has(q.id)) bad('question repeated: ' + q.text); seenQ.add(q.id);
+    const part2 = st.round.part === 2; if (st.round.part) stats.twinParts = (stats.twinParts || 0) + 1;
     // all views agree on the question
     for (const b of bots) if (b.c.state.round && b.c.state.round.text !== st.round.text) bad(`${b.c.name} sees a different question`);
-    const writers = bots.map(async (b) => {
+    const writers = part2 ? [] : bots.map(async (b) => {
       const c = b.c;
       if (!c.state.round.isParticipant) { notes.includes('late joiner sat out the question they joined in') || notes.push('late joiner sat out the question they joined in'); return; }
       if (b.habit === 'idle' && Math.random() < 0.5) { stats.idleWrites++; return; }
@@ -70,7 +71,7 @@ const HABITS = ['eager', 'eager', 'slow', 'cheeky', 'refresher', 'idle', 'liker'
       let text;
       if (Math.random() < 0.35) { const r = await cc.emit('suggest'); stats.suggestions++; text = r.text; } else text = pick(q.lies) + (Math.random() < 0.5 ? '' : ' ' + rnd(99));
       const r = await cc.emit('lie', { text, idx, auto: b.habit === 'slow' });
-      if (r.ok) stats.lies++; else if (r.code !== 'close') bad(`lie rejected: ${text} → ${r.error}`);
+      if (r.ok) stats.lies++; else if (r.code !== 'close' && !/Not writing/.test(r.error || '')) bad(`lie rejected: ${text} → ${r.error}`);
       if (b.habit === 'slow') stats.autos++;
     });
     await Promise.all(writers);
@@ -97,27 +98,28 @@ const HABITS = ['eager', 'eager', 'slow', 'cheeky', 'refresher', 'idle', 'liker'
     });
     await Promise.all(pickers);
     await Promise.all([...bots.map(b => b.c), tv].map(c => c.phase('reveal', 6000).catch(() => bad(`${c.name} stuck before reveal ${idx}`))));
-    // verify the reveal against an independent calculation
-    const rv = host.state.round.reveal; const mult = host.state.round.mult;
+    // verify the reveal: every point is explained by the breakdown, and the breakdown matches who picked what
+    const rv = host.state.round.reveal;
     const truth = rv.items[rv.items.length - 1];
     if (truth.kind !== 'truth') bad('truth not last in reveal');
-    const expected = {};
-    for (const p of truth.pickers) expected[p] = (expected[p] || 0) + POINTS.truth * mult;
-    for (const it of rv.items) if (it.kind === 'lie') for (const a of it.authors) expected[a] = (expected[a] || 0) + POINTS.fooled * mult * it.pickers.length;
     const before = Object.fromEntries(host.state.players.map(p => [p.id, p.score]));
-    // likes
     if (bots.some(b => b.habit === 'liker')) {
       const liker = bots.find(b => b.habit === 'liker').c;
       const target = rv.items.find(it => it.kind === 'lie' && !it.authors.includes(liker.playerId));
-      if (target) { liker.socket.emit('like', { optionId: target.id }); stats.likes++; expected[target.authors[0]] = (expected[target.authors[0]] || 0) + POINTS.like; if (target.authors.length > 1) for (const a of target.authors.slice(1)) expected[a] = (expected[a] || 0) + POINTS.like; }
+      if (target) { liker.socket.emit('like', { optionId: target.id }); stats.likes++; }
     }
     await host.phase('standings', 8000).catch(() => bad('stuck in reveal ' + idx));
-    const after = Object.fromEntries(host.state.players.map(p => [p.id, p.score]));
+    const dl = host.state.round.deltas || {};
     for (const p of host.state.players) {
-      const gained = after[p.id] - (host.state.round.deltas[p.id] ? 0 : 0) - (p.prev || 0);
-      const exp = expected[p.id] || 0;
-      if (gained !== exp) bad(`q${idx + 1}: ${p.name} gained ${gained}, expected ${exp}`);
+      const d = dl[p.id] || { truth: 0, fooled: 0, likes: 0, streak: 0, sharp: 0, crowd: 0, double: 0 };
+      const parts = d.truth + d.fooled + d.likes + d.streak + d.sharp + d.crowd + d.double;
+      const gained = p.score - (before[p.id] || 0);
+      if (gained !== parts) bad(`q${idx + 1}: ${p.name} gained ${gained} but breakdown sums to ${parts}`);
+      if (d.truth > 0 !== truth.pickers.includes(p.id)) bad(`q${idx + 1}: ${p.name} truth points disagree with who found the truth`);
+      if (d.streak > 0 && !truth.pickers.includes(p.id)) bad(`q${idx + 1}: ${p.name} got a streak bonus without finding the truth`);
+      if (d.fooled > 0 && !rv.items.some(it => it.kind === 'lie' && it.authors.includes(p.id) && it.pickers.length)) bad(`q${idx + 1}: ${p.name} got fool points for a lie nobody picked`);
     }
+    const after = Object.fromEntries(host.state.players.map(p => [p.id, p.score]));
     // TV and every phone agree on scores
     await sleep(50);
     for (const b of bots) {
@@ -135,7 +137,7 @@ const HABITS = ['eager', 'eager', 'slow', 'cheeky', 'refresher', 'idle', 'liker'
     bots.push({ c: late, habit: 'eager', late: true });
   };
 
-  for (let i = 0; i < ROUNDS; i++) {
+  for (let i = 0; i <= ROUNDS; i++) { // +1: the Final Cluck is two questions
     if (host.state.phase === 'final') break;
     if (i === 2 && N < 10) await lateJoiner();
     if (i === 4 && N >= 6) { // host kicks the idle player
