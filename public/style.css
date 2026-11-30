@@ -374,16 +374,16 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:110px;z-ind
 .mascot-say.show{opacity:1;transform:translate(-50%,-100%) scale(1)}
 .hero-title .w1::after{content:" ★";font-size:.5em;vertical-align:.5em;color:var(--lemon)}
 .profile-card{position:relative}
-.profile-card::before{content:"★ ★ ★";position:absolute;top:-15px;left:50%;transform:translateX(-50%);background:var(--tx-red);color:#fff;font-size:.8rem;letter-spacing:6px;padding:1px 16px;border:3px solid var(--ink);border-radius:999px;font-family:var(--font-head)}
+.profile-card::before{content:"★ ★ ★";position:absolute;top:-15px;left:50%;transform:translateX(-50%);background:var(--coral-d);color:#fff;font-size:.8rem;letter-spacing:6px;padding:1px 16px;border:3px solid var(--ink);border-radius:999px;font-family:var(--font-head)}
 .aud-check{display:flex;gap:9px;align-items:center;margin-top:12px;font-size:.88rem;font-weight:700;color:#4b4a63;cursor:pointer}
-.aud-check input{width:18px;height:18px;accent-color:var(--tx-red)}
+.aud-check input{width:18px;height:18px;accent-color:var(--coral-d)}
 
 /* acts */
 .pill.act{background:var(--lemon)}
 body[data-act="2"] .qcard{box-shadow:5px 5px 0 var(--sun)}
-body[data-act="twin"] .qcard{border-color:var(--tx-red);box-shadow:6px 6px 0 var(--tx-red),0 0 0 4px var(--lemon)}
+body[data-act="twin"] .qcard{border-color:var(--coral-d);box-shadow:6px 6px 0 var(--tx-red),0 0 0 4px var(--lemon)}
 body[data-act="twin"] #bg{filter:hue-rotate(-18deg) saturate(1.25)}
-.twin-tag{position:relative;z-index:1;text-align:center;font-family:var(--font-head);font-weight:700;font-size:.78rem;letter-spacing:2px;text-transform:uppercase;color:#fff;background:var(--tx-red);display:table;margin:-6px auto 10px;padding:2px 14px;border-radius:999px;border:2.5px solid var(--ink)}
+.twin-tag{position:relative;z-index:1;text-align:center;font-family:var(--font-head);font-weight:700;font-size:.78rem;letter-spacing:2px;text-transform:uppercase;color:#fff;background:var(--coral-d);display:table;margin:-6px auto 10px;padding:2px 14px;border-radius:999px;border:2.5px solid var(--ink)}
 .q2{margin-top:12px;padding-top:12px;border-top:3px dashed rgba(20,26,46,.2)}
 .qn{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--ink);color:var(--paper);font-size:.7em;vertical-align:.1em;margin-right:.2em}
 .half-note{max-width:var(--maxw);margin:0 auto 12px;text-align:center;font-weight:800;color:var(--lemon);font-size:.95rem}
@@ -395,7 +395,7 @@ body[data-act="twin"] #bg{filter:hue-rotate(-18deg) saturate(1.25)}
 .crowd-card h3{font-size:1.1rem;margin-bottom:8px}
 .crowd-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .crowd-list li{display:flex;align-items:center;gap:10px;font-weight:800}
-.crowd-list li b{margin-left:auto;font-family:var(--font-head);color:var(--tx-red)}
+.crowd-list li b{margin-left:auto;font-family:var(--font-head);color:var(--coral-d)}
 .final-actions{flex-wrap:wrap;gap:12px;display:flex;justify-content:center;align-items:center}
 
 /* sound panel + nudges */
@@ -403,9 +403,9 @@ body[data-act="twin"] #bg{filter:hue-rotate(-18deg) saturate(1.25)}
 .ap-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-head);font-size:1.1rem;margin-bottom:6px}
 .ap-x{border:none;background:none;font-size:1.1rem;cursor:pointer;padding:4px 8px}
 .ap-row{display:flex;align-items:center;gap:10px;padding:7px 0;font-weight:800}
-.ap-row input[type=checkbox]{width:20px;height:20px;accent-color:var(--tx-red);flex:none}
+.ap-row input[type=checkbox]{width:20px;height:20px;accent-color:var(--coral-d);flex:none}
 .ap-row span{flex:1;white-space:nowrap}
-.ap-row input[type=range]{width:96px;accent-color:var(--tx-red)}
+.ap-row input[type=range]{width:96px;accent-color:var(--coral-d)}
 .ap-phone span{white-space:normal;font-size:.9rem}
 .ap-note{font-size:.82rem;color:var(--muted);margin:6px 0 10px;font-weight:700}
 .icon-btn.needs-tap{animation:nudge 1.6s ease-in-out infinite;background:var(--lemon)}
@@ -422,7 +422,7 @@ body[data-act="twin"] #bg{filter:hue-rotate(-18deg) saturate(1.25)}
 .splash-mascot{width:clamp(110px,26vw,190px);aspect-ratio:244/284;filter:drop-shadow(4px 6px 0 rgba(0,0,0,.45))}
 .splash-mascot.sm{width:96px}
 .splash-kicker{font-family:var(--font-head);font-weight:600;letter-spacing:4px;text-transform:uppercase;color:var(--lemon);font-size:clamp(.9rem,2.6vw,1.4rem);margin-top:8px}
-.splash-title{font-family:var(--font-head);font-weight:700;font-size:clamp(2.1rem,9vw,5rem);line-height:1;color:#fff;text-shadow:4px 4px 0 var(--tx-red),0 0 30px rgba(255,138,74,.7)}
+.splash-title{font-family:var(--font-head);font-weight:700;font-size:clamp(2.1rem,9vw,5rem);line-height:1;color:#fff;text-shadow:4px 4px 0 var(--coral-d),0 0 30px rgba(255,138,74,.7)}
 .splash-sub{margin-top:12px;font-weight:800;color:#d5dcf5;font-size:clamp(1rem,2.8vw,1.6rem)}
 
 /* narrator captions + TV corner */
@@ -433,7 +433,7 @@ body.tv .caption{font-size:1.7rem;bottom:28px;padding:14px 26px}
 .tv-corner{position:fixed;right:22px;bottom:22px;z-index:40;display:flex;gap:12px;align-items:center;background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:8px 14px 8px 8px;box-shadow:var(--shadow)}
 .tv-corner img{width:96px;height:96px;border-radius:8px}
 .tv-corner .lbl{margin:0}
-.tv-code{font-family:var(--font-head);font-weight:700;font-size:2rem;letter-spacing:6px;color:var(--tx-red);line-height:1}
+.tv-code{font-family:var(--font-head);font-weight:700;font-size:2rem;letter-spacing:6px;color:var(--coral-d);line-height:1}
 body.tv .caption + .tv-corner{}
 body:not(.tv) .tv-corner{display:none}
 
@@ -474,3 +474,31 @@ body.tv .splash-title{font-size:clamp(3rem,8vw,7rem)}
 body.tv .crowd-line{font-size:1.3rem}
 @media (prefers-reduced-motion: reduce){ .splash.go,.splash.go .splash-in{animation-duration:.01ms!important} }
 @media (max-width:480px){ .mini-rules{grid-template-columns:1fr} .brand-word{font-size:1.2rem} .brand-mark{width:42px;height:46px} .audio-panel{top:58px} }
+
+/* TV: Sheriff Cluck keeps watch bottom-left and "talks" in a speech bubble */
+.tv-only{display:none}
+body.tv .tv-only{display:block}
+body:not(.tv) .tv-sheriff{display:none}
+.tv-sheriff{position:fixed;left:18px;bottom:6px;width:150px;z-index:61;pointer-events:none;filter:drop-shadow(3px 5px 0 rgba(0,0,0,.4))}
+.tv-sheriff svg{width:100%;aspect-ratio:244/284;transform-origin:50% 100%;animation:bob 3.4s ease-in-out infinite}
+.tv-sheriff.talking svg{animation:talk .45s ease-in-out infinite}
+@keyframes talk{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(3deg) scale(1.03)}}
+body.tv .caption{left:190px;transform:translate(0,40px);bottom:46px;max-width:min(980px,calc(100vw - 480px));border-radius:20px 20px 20px 4px;background:var(--paper);color:var(--ink);box-shadow:5px 5px 0 var(--ink);font-size:1.65rem;font-weight:800;line-height:1.3}
+body.tv .caption.show{transform:translate(0,0)}
+body.tv .caption .cap-who{display:none}
+body.tv .caption::before{content:"";position:absolute;left:-18px;bottom:6px;border:10px solid transparent;border-right:12px solid var(--ink)}
+.tv-hero{font-family:var(--font-head);font-weight:700;color:var(--paper);font-size:2.6rem;text-align:center;margin:6px 0 20px;text-shadow:3px 3px 0 var(--coral-d)}
+.tv-hero span{display:block;font-size:1.2rem;color:var(--lemon);text-shadow:none;font-weight:600;margin-top:4px}
+body.tv .player-list{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+body.tv .player{padding:12px 16px;font-size:1.4rem}
+body.tv .player .avatar{width:64px;height:64px;font-size:2rem}
+body.tv #screen-final{display:grid;grid-template-columns:1.1fr 1fr;gap:10px 40px;align-items:start;max-width:1560px;margin:0 auto}
+body.tv #screen-final .final-top,body.tv #screen-final .final-actions{grid-column:1/-1}
+body.tv #screen-final .podium{grid-column:1;margin:0 auto}
+body.tv #screen-final .awards{grid-column:1;grid-template-columns:repeat(3,1fr);margin:0}
+body.tv #screen-final .crowd-card{grid-column:1}
+body.tv #screen-final .board-card{grid-column:2;grid-row:2/5;margin:0}
+body.tv #screen-final .award{padding:10px;gap:8px}
+body.tv #screen-final .final-actions .btn{display:none}
+.chip{white-space:nowrap}
+@media (max-width:480px){ .chip{font-size:.9rem;letter-spacing:1px;padding:3px 10px} }

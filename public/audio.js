@@ -28,7 +28,7 @@ window.Sfx = (() => {
   let wanted = null;       // track the game wants
   let tense = false;       // suspense overlay requested
   let lastSfx = -1;
-  const MUSIC_SCALE = 0.62; // music sits well under the effects and voice
+  const MUSIC_SCALE = 1.0; // music sits well under the effects and voice
 
   // Resume a context that isn't running. Safari also has an 'interrupted' state (after a phone call,
   // Siri, the lock screen or switching apps), so treat anything but 'running' as needing a resume.
@@ -385,7 +385,7 @@ window.Sfx = (() => {
       t += d + 0.03;
     });
   }
-  function cluck(delay = 0, vol = 0.1) { // a short, silly "bwuk"
+  function cluck(delay = 0, vol = 0.24) { // a short, silly "bwuk"
     const t = now() + delay; const g = ctx.createGain(); g.connect(sfxBus);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
     const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 3; f.connect(g);
@@ -424,14 +424,14 @@ window.Sfx = (() => {
       bp.frequency.setValueAtTime(350, t); bp.frequency.exponentialRampToValueAtTime(3200, t + 0.3); noise(t, 0.36, bp);
       I.bell(sfxBus, 84, t + 0.28, 0.04, 0.4);
     },
-    lie() { tone(330, 0.12, { type: 'square', vol: 0.07, slide: -120 }); tone(260, 0.2, { type: 'square', vol: 0.06, delay: 0.1, slide: -110 }); cluck(0.02, 0.06); },
+    lie() { tone(330, 0.12, { type: 'square', vol: 0.07, slide: -120 }); tone(260, 0.2, { type: 'square', vol: 0.06, delay: 0.1, slide: -110 }); cluck(0.02, 0.15); },
     truth() { duck(0.4, 1.4); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.3, { type: 'triangle', vol: 0.14, delay: i * 0.1 })); crow(0.45, 0.1); },
     fooled() { tone(700, 0.1, { type: 'triangle', vol: 0.1 }); tone(900, 0.14, { type: 'triangle', vol: 0.1, delay: 0.08 }); },
     like() { tone(880, 0.08, { type: 'sine', vol: 0.12 }); tone(1320, 0.12, { type: 'sine', vol: 0.12, delay: 0.06 }); },
     win() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, 0.28, { type: 'triangle', vol: 0.13, delay: i * 0.12 })); },
     join() { I.bell(sfxBus, 88, now(), 0.12, 0.6); I.bell(sfxBus, 91, now() + 0.09, 0.12, 0.8); },
     leave() { I.bell(sfxBus, 91, now(), 0.1, 0.5); I.bell(sfxBus, 84, now() + 0.11, 0.1, 0.7); },
-    cluck() { cluck(0, 0.1); cluck(0.16, 0.08); },
+    cluck() { cluck(0, 0.24); cluck(0.16, 0.2); },
     crow() { crow(0, 0.12); },
     streak() { [0, 3, 7, 12].forEach((s, i) => { tone(mtof(72 + s), 0.12, { type: 'square', vol: 0.06, delay: i * 0.06 }); }); I.bell(sfxBus, 96, now() + 0.26, 0.06, 0.6); },
     sharp() { tone(1200, 0.07, { type: 'sine', vol: 0.1 }); tone(1800, 0.2, { type: 'sine', vol: 0.12, delay: 0.07 }); I.bell(sfxBus, 100, now() + 0.1, 0.06, 0.8); },

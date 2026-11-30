@@ -207,7 +207,8 @@
   let capT;
   Sfx.onSay = (text, dur) => {
     const c = $('#caption'); $('#caption-text').textContent = text; c.classList.remove('hidden'); c.classList.add('show');
-    clearTimeout(capT); capT = setTimeout(() => { c.classList.remove('show'); setTimeout(() => c.classList.add('hidden'), 400); }, dur * 1000 + 600);
+    const sh = $('#tv-sheriff'); if (sh) sh.classList.add('talking');
+    clearTimeout(capT); capT = setTimeout(() => { c.classList.remove('show'); if (sh) sh.classList.remove('talking'); setTimeout(() => c.classList.add('hidden'), 400); }, dur * 1000 + 600);
   };
   // little extras: TV corner QR, act splash, audience chip, tap-to-start nudge
   function chrome(s) {
@@ -726,13 +727,13 @@
     const img = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgForCanvas()));
     const f = s.final, players = f.ranking.map(x => ({ ...s.players.find(p => p.id === x.id), score: x.score, stats: x.stats })).filter(p => p.id);
     const winners = players.filter(p => f.winners.includes(p.id));
-    if (img) c.drawImage(img, W / 2 - 190, 195, 380, 442);
+    if (img) c.drawImage(img, W / 2 - 165, 190, 330, 384);
     c.fillStyle = '#fff8ec'; c.font = '700 74px Fredoka, sans-serif';
     const wname = winners.length === 1 ? winners[0].name : winners.map(w => w.name).join(' & ');
-    c.fillText(wname.length > 22 ? wname.slice(0, 21) + '…' : wname, W / 2, 700);
-    c.fillStyle = '#ffd43b'; c.font = '700 54px Fredoka, sans-serif'; c.fillText(`${players[0] ? players[0].score : 0} points`, W / 2, 764);
+    c.fillText(wname.length > 22 ? wname.slice(0, 21) + '…' : wname, W / 2, 640);
+    c.fillStyle = '#ffd43b'; c.font = '700 54px Fredoka, sans-serif'; c.fillText(`${players[0] ? players[0].score : 0} points`, W / 2, 700);
     // leaderboard card
-    const top = players.slice(0, 5), rowH = 98, y0 = 800;
+    const top = players.slice(0, 5), rowH = 84, y0 = 732;
     c.fillStyle = 'rgba(255,248,236,.96)'; c.strokeStyle = '#141a2e'; c.lineWidth = 6;
     const rr = (x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
     rr(90, y0, W - 180, rowH * top.length + 30, 28); c.fill(); c.stroke();
@@ -750,8 +751,8 @@
     if (aw.bestLiar) lines.push('😈 Best liar: ' + (person(aw.bestLiar.id).name));
     if (aw.sharpEye) lines.push('🎯 Lie detector: ' + (person(aw.sharpEye.id).name));
     c.textAlign = 'center'; c.fillStyle = '#fff8ec'; c.font = '700 32px Nunito, sans-serif';
-    lines.slice(0, 2).forEach((t, i) => c.fillText(t.length > 46 ? t.slice(0, 45) + '…' : t, W / 2, y0 + rowH * top.length + 90 + i * 46));
-    c.fillStyle = '#ffd43b'; c.font = '700 34px Fredoka, sans-serif'; c.fillText(`Play Truth or Cluck · ${location.host}`, W / 2, H - 40);
+    c.font = '700 30px Nunito, sans-serif'; lines.slice(0, 2).forEach((t, i) => c.fillText(t.length > 48 ? t.slice(0, 47) + '…' : t, W / 2, y0 + rowH * top.length + 82 + i * 40));
+    c.fillStyle = '#ffd43b'; c.font = '700 34px Fredoka, sans-serif'; c.fillText(`Play Truth or Cluck · ${location.host}`, W / 2, H - 22);
   }
   async function openShare(s) {
     const modal = $('#share-modal'), cv = $('#share-canvas');
