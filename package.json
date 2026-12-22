@@ -9,8 +9,7 @@
     "test:browser": "node test/browser/audio-unlock.js && node test/browser/tv-fit.js && node scripts/browser-check.js",
     "playtest": "node scripts/playtest.js",
     "screens": "node scripts/screens.js",
-    "verify": "node scripts/verify-facts.js",
-    "voice": "node scripts/gen-voice.js"
+    "verify": "node scripts/verify-facts.js"
   },
   "license": "UNLICENSED",
   "type": "commonjs",

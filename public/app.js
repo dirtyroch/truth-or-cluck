@@ -258,12 +258,25 @@
     $('#player-count').textContent = `(${n}/${s.maxPlayers})`;
     const list = $('#player-list');
     const slots = Math.max(4, n);
-    const items = s.players.map(p => `<li class="player ${p.id === s.you ? 'me' : ''} ${p.connected ? '' : 'off'}" data-id="${p.id}">
-      ${p.id === s.hostId ? '<span class="crown" title="Host">👑</span>' : ''}${avatar(p)}<span class="pname">${esc(p.name)}${p.id === s.you ? ' (you)' : ''}</span>
-      ${isHost() && p.id !== s.you ? `<button class="kick" data-kick="${p.id}" title="Remove ${esc(p.name)}" aria-label="Remove ${esc(p.name)}">✕</button>` : ''}</li>`);
+    const items = s.players.map(p => `<li class="player ${p.id === s.you ? 'me' : ''} ${p.isBot ? 'bot' : ''} ${p.connected ? '' : 'off'}" data-id="${p.id}">
+      ${p.id === s.hostId ? '<span class="crown" title="Host">👑</span>' : ''}${avatar(p)}<span class="pname">${esc(p.name)}${p.id === s.you ? ' (you)' : ''}${p.isBot ? ' <span class="bot-badge">BOT</span>' : ''}</span>
+      ${isHost() && p.id !== s.you ? `<button class="kick" data-kick="${p.id}" data-bot="${p.isBot ? '1' : ''}" title="Remove ${esc(p.name)}" aria-label="Remove ${esc(p.name)}">✕</button>` : ''}</li>`);
     for (let i = n; i < slots; i++) items.push('<li class="player empty">Waiting…</li>');
     list.innerHTML = items.join('');
-    list.onclick = (e) => { const b = e.target.closest('[data-kick]'); if (b && confirm('Remove this player from the room?')) socket.emit('kick', b.dataset.kick); };
+    list.onclick = (e) => {
+      const b = e.target.closest('[data-kick]');
+      if (!b) return;
+      if (b.dataset.bot === '1' || confirm('Remove this player from the room?')) { Sfx.play('tap'); socket.emit('kick', b.dataset.kick); }
+    };
+    const addBotBtn = $('#add-bot-btn');
+    if (addBotBtn) {
+      addBotBtn.disabled = n >= s.maxPlayers;
+      addBotBtn.onclick = () => {
+        Sfx.unlock(); Sfx.play('tap');
+        $('#lobby-error').textContent = '';
+        socket.emit('addBot', {}, (r) => { if (r && r.error) $('#lobby-error').textContent = r.error; });
+      };
+    }
 
     const host = isHost();
     const seg = (el, opts, cur, key) => {
@@ -281,7 +294,7 @@
     sb.disabled = n < s.minPlayers;
     sb.onclick = () => { Sfx.unlock(); $('#lobby-error').textContent = ''; socket.emit('start', {}, (r) => { if (r && r.error) $('#lobby-error').textContent = r.error; }); };
     $('#start-hint').textContent = isAud() ? 'You\'re in the audience. Sit back, the host will start the game!' : host
-      ? (n < s.minPlayers ? `Need at least ${s.minPlayers} players to start.` : n < 3 ? '3 or more players is a lot more fun. You can start with 2 though!' : `${n} players ready. Let's go!`)
+      ? (n < s.minPlayers ? `Need at least ${s.minPlayers} players — tap "🤖 + Add Bot" or share the code!` : n < 3 ? 'Ready to roll! Add another bot or friend for extra chaos.' : `${n} players ready. Let's go!`)
       : (isTV && !hostName ? 'Scan the QR code or open this site on your phone and enter the code.' : 'Waiting for the host to start…');
     $('#leave-btn').onclick = leave;
   }
@@ -621,10 +634,10 @@
       return `<div class="pod p${place}">${place === 1 ? '<div class="crown">👑</div>' : ''}${avatar(p, 'lg')}<div class="pn">${esc(p.name)}</div><div class="ps">${p.score}</div><div class="block">${place}</div></div>`;
     }).join('');
     const aw = f.awards; const A = [];
-    if (aw.bestLiar) A.push(['😈', 'Best Liar', `${nameOf(aw.bestLiar.id)}`, `fooled ${aw.bestLiar.count} ${aw.bestLiar.count === 1 ? 'player' : 'players'}`]);
-    if (aw.truthSeeker) A.push(['🔎', 'Truth Detector', `${nameOf(aw.truthSeeker.id)}`, `found the truth ${aw.truthSeeker.count}×`]);
+    if (aw.bestLiar) A.push(['😈', 'Master Bluffer', `${nameOf(aw.bestLiar.id)}`, `fooled ${aw.bestLiar.count} ${aw.bestLiar.count === 1 ? 'player' : 'players'}`]);
+    if (aw.truthSeeker) A.push(['🤠', 'Sharpest Sheriff', `${nameOf(aw.truthSeeker.id)}`, `found the truth ${aw.truthSeeker.count}×`]);
     if (aw.hotStreak && aw.hotStreak.count >= 2) A.push(['🔥', 'Hot Streak', `${nameOf(aw.hotStreak.id)}`, `${aw.hotStreak.count} truths in a row`]);
-    if (aw.sharpEye) A.push(['🎯', 'Lie Detector', `${nameOf(aw.sharpEye.id)}`, `spotted ${aw.sharpEye.count} truth${aw.sharpEye.count === 1 ? '' : 's'} that few others did`]);
+    if (aw.sharpEye) A.push(['🎯', 'Sharp Eye', `${nameOf(aw.sharpEye.id)}`, `spotted ${aw.sharpEye.count} truth${aw.sharpEye.count === 1 ? '' : 's'} that few others did`]);
     if (aw.doubleCross) A.push(['🎭', 'Double Crosser', `${nameOf(aw.doubleCross.id)}`, `fooled folks on both Final Cluck questions`]);
     if (aw.funniest) A.push(['🤣', 'Funniest Lie', `“${esc(aw.funniest.text)}”`, `by ${aw.funniest.authors.map(nameOf).join(' & ')} · ${aw.funniest.likes} 👍`]);
     else if (aw.crowdFavorite) A.push(['👍', 'Crowd Favorite', `${nameOf(aw.crowdFavorite.id)}`, `${aw.crowdFavorite.count} thumbs up`]);
@@ -636,7 +649,8 @@
       cc.innerHTML = `<h3>🎟️ Audience leaderboard</h3><ol class="crowd-list">${f.audience.map((a, i) => `<li>${['🥇', '🥈', '🥉'][i] || i + 1}${avatar(person(a.id), 'xs')}<span>${nameOf(a.id)}</span><b>${a.score}</b></li>`).join('')}</ol>`;
     } else cc.classList.add('hidden');
     $('#share-img').onclick = () => openShare(s);
-    $('#again-btn').onclick = () => socket.emit('again');
+    $('#rematch-btn').onclick = () => { Sfx.unlock(); Sfx.play('tap'); socket.emit('rematch', {}, (r) => { if (r && r.error) toast(r.error); }); };
+    $('#again-btn').onclick = () => { Sfx.play('tap'); socket.emit('again'); };
     $('#final-leave').onclick = leave;
     if (S.confettiFor !== key) { S.confettiFor = key; Sfx.play('win'); setTimeout(confetti, 500); }
   }
@@ -752,7 +766,7 @@
     if (aw.sharpEye) lines.push('🎯 Lie detector: ' + (person(aw.sharpEye.id).name));
     c.textAlign = 'center'; c.fillStyle = '#fff8ec'; c.font = '700 32px Nunito, sans-serif';
     c.font = '700 30px Nunito, sans-serif'; lines.slice(0, 2).forEach((t, i) => c.fillText(t.length > 48 ? t.slice(0, 47) + '…' : t, W / 2, y0 + rowH * top.length + 82 + i * 40));
-    c.fillStyle = '#ffd43b'; c.font = '700 34px Fredoka, sans-serif'; c.fillText(`Play Truth or Cluck · ${location.host}`, W / 2, H - 22);
+    c.fillStyle = '#ffd43b'; c.font = '700 34px Fredoka, sans-serif'; c.fillText('Truth or Cluck · rochgames.com', W / 2, H - 22);
   }
   async function openShare(s) {
     const modal = $('#share-modal'), cv = $('#share-canvas');
@@ -784,6 +798,17 @@
   }
 
   buildHome();
+  function wireHowTo() {
+    const modal = $('#howto-modal');
+    const open = () => { Sfx.unlock(); Sfx.play('tap'); modal.classList.remove('hidden'); };
+    const close = () => modal.classList.add('hidden');
+    $('#howto-btn').onclick = open;
+    $('#howto-close').onclick = close;
+    $('#howto-ok').onclick = () => { Sfx.play('tap'); close(); };
+    modal.onclick = (e) => { if (e.target === modal) close(); };
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.classList.contains('hidden')) close(); });
+  }
+  wireHowTo();
   wireAudioPanel();
   window.TC = { state: () => S.st, drawShare };
 })();

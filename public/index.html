@@ -4,8 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#16203a">
-<title>Truth or Cluck: bluff it, pick it, crow about it</title>
-<meta name="description" content="Truth or Cluck is a bluffing trivia party game for 2–10 friends. Write a fake answer, fool your friends, find the truth.">
+<title>Truth or Cluck — Bluffing Trivia Party Game | Roch Games</title>
+<meta name="description" content="Bluff it. Pick it. Crow about it. A free browser bluffing trivia party game for 1–10 players with bots, 404 real facts, Final Cluck, and TV mode — no account needed.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Roch Games">
+<meta property="og:title" content="Truth or Cluck — Bluffing Trivia Party Game">
+<meta property="og:description" content="Write a believable fake answer, fool your friends (or bots!), and spot the real truth. Play free with up to 10 friends — no downloads or accounts.">
+<meta property="og:image" content="/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Truth or Cluck — Bluffing Trivia Party Game | Roch Games">
+<meta name="twitter:description" content="Bluff it. Pick it. Crow about it. Free bluffing trivia party game for 1–10 players.">
+<meta name="twitter:image" content="/og-card.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -86,7 +97,8 @@
   </a>
   <div class="topbar-right">
     <span id="room-chip" class="chip hidden"></span>
-    <button id="sound-btn" class="icon-btn" title="Sound settings" aria-label="Sound settings" aria-haspopup="dialog" aria-expanded="false">🔊</button>
+    <button id="howto-btn" class="icon-btn howto-btn" type="button" title="How to Play" aria-label="How to Play" aria-haspopup="dialog">❓<span class="howto-lbl"> Rules</span></button>
+    <button id="sound-btn" class="icon-btn" type="button" title="Sound settings" aria-label="Sound settings" aria-haspopup="dialog" aria-expanded="false">🔊</button>
   </div>
 </header>
 
@@ -94,7 +106,7 @@
   <div class="ap-head"><b>Sound</b><button id="ap-close" class="ap-x" aria-label="Close">✕</button></div>
   <label class="ap-row"><input type="checkbox" id="ap-music"><span>🎵 Music</span><input type="range" id="ap-music-vol" min="0" max="1" step="0.05" aria-label="Music volume"></label>
   <label class="ap-row"><input type="checkbox" id="ap-sfx"><span>🔔 Effects</span><input type="range" id="ap-sfx-vol" min="0" max="1" step="0.05" aria-label="Effects volume"></label>
-  <label class="ap-row"><input type="checkbox" id="ap-voice"><span>🤠 Narrator</span><input type="range" id="ap-voice-vol" min="0" max="1" step="0.05" aria-label="Narrator volume"></label>
+  <label class="ap-row"><input type="checkbox" id="ap-voice"><span>🤠 Sheriff Cluck</span><input type="range" id="ap-voice-vol" min="0" max="1" step="0.05" aria-label="Sheriff Cluck cue volume"></label>
   <label class="ap-row ap-phone" id="ap-phone-row"><input type="checkbox" id="ap-phone"><span>📱 Play music on this phone too</span></label>
   <p class="ap-note" id="ap-note"></p>
   <button id="ap-test" class="btn btn-small btn-yellow" type="button">🐔 Test sound</button>
@@ -117,17 +129,14 @@
     </div>
     <div class="card profile-card">
       <div class="profile-row">
-        <button id="avatar-preview" class="avatar big" title="Shuffle avatar" aria-label="Shuffle avatar"></button>
+        <button id="avatar-preview" class="avatar big" type="button" title="Tap to shuffle avatar" aria-label="Shuffle avatar"></button>
         <div class="grow">
           <label class="lbl" for="name-input">Your nickname</label>
           <input id="name-input" class="input" maxlength="16" placeholder="e.g. Sneaky Pete" autocomplete="nickname">
         </div>
       </div>
-      <div class="lbl">Pick a buddy</div>
-      <div id="emoji-picker" class="emoji-picker"></div>
-      <div id="color-picker" class="color-picker"></div>
       <div class="home-actions">
-        <button id="create-btn" class="btn btn-primary btn-xl">🐓 Start a room</button>
+        <button id="create-btn" class="btn btn-primary btn-xl" type="button">🐓 Start a room</button>
         <div class="or"><span>or join friends</span></div>
         <form id="join-form" class="join-row">
           <input id="code-input" class="input code-input" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" spellcheck="false">
@@ -136,6 +145,12 @@
         <label class="aud-check"><input type="checkbox" id="aud-input"><span>🎟️ Join as <b>audience</b> (vote and cheer without writing lies)</span></label>
       </div>
       <p id="home-error" class="error" role="alert"></p>
+      <details class="avatar-custom">
+        <summary>🎨 Customize buddy &amp; color</summary>
+        <div class="lbl" style="margin-top:10px">Pick a buddy</div>
+        <div id="emoji-picker" class="emoji-picker"></div>
+        <div id="color-picker" class="color-picker"></div>
+      </details>
     </div>
     <a class="tv-link" href="/tv">📺 Playing in a living room? Use a TV or laptop as the shared screen</a>
     <ol class="howto">
@@ -172,7 +187,10 @@
         </div>
         <div class="players-head">
           <h2>Players <span id="player-count" class="muted"></span></h2>
-          <span id="crowd-line" class="crowd-line hidden"></span>
+          <div class="players-head-right">
+            <span id="crowd-line" class="crowd-line hidden"></span>
+            <button id="add-bot-btn" class="btn btn-small btn-yellow host-only" type="button">🤖 + Add Bot</button>
+          </div>
         </div>
         <ul id="player-list" class="player-list"></ul>
       </div>
@@ -290,14 +308,39 @@
     <div id="f-crowd" class="card crowd-card hidden"></div>
     <div class="card board-card"><ol id="f-board" class="board"></ol></div>
     <div class="final-actions">
-      <button id="share-img" class="btn btn-yellow btn-xl">📸 Share results</button>
-      <button id="again-btn" class="btn btn-primary btn-xl host-only">🔁 Play again</button>
+      <button id="rematch-btn" class="btn btn-primary btn-xl host-only" type="button">⚡ Quick Rematch</button>
+      <button id="share-img" class="btn btn-yellow btn-xl" type="button">📸 Save Scorecard PNG</button>
+      <button id="again-btn" class="btn btn-mint btn-xl host-only" type="button">🔁 Back to Lobby</button>
       <span class="muted guest-only">The host can start another game.</span>
-      <button id="final-leave" class="btn btn-ghost btn-small">Leave room</button>
+      <button id="final-leave" class="btn btn-ghost btn-small" type="button">Leave room</button>
     </div>
   </section>
 </main>
 
+<div id="howto-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ht-title">
+  <div class="modal-card card howto-modal-card">
+    <div class="ht-head">
+      <h2 id="ht-title">🤠 How to Play Truth or Cluck</h2>
+      <button id="howto-close" class="ap-x" type="button" aria-label="Close rules">✕</button>
+    </div>
+    <ol class="ht-steps">
+      <li><b>1. Read the blank:</b> Every question is a real, weird-but-true fact with one missing piece.</li>
+      <li><b>2. Write a believable lie:</b> Make up a fake answer that sounds true. Stuck? Tap <em>🐔 Lie for me</em> (pays half points unless you tweak it).</li>
+      <li><b>3. Spot the truth:</b> Everyone's lies are shuffled with the real answer. Pick the truth — you can't pick your own lie!</li>
+      <li><b>4. Reveal &amp; vote 👍:</b> Earn points for spotting the truth, fooling friends, and getting 👍 thumbs-up on the funniest lies.</li>
+    </ol>
+    <div class="ht-scores">
+      <div><span>Spot the truth</span><b>+500</b></div>
+      <div><span>Fool a friend</span><b>+250 each</b></div>
+      <div><span>Funniest lie 👍</span><b>+100 each</b></div>
+      <div><span>Truth streak 🔥</span><b>+100 / +200 / +300</b></div>
+      <div><span>Sharp eye 🎯</span><b>+150</b></div>
+      <div><span>Act 2 · Final Cluck</span><b>×2 · ×3 (+500 Double Cross)</b></div>
+    </div>
+    <p class="muted small" style="margin:10px 0 14px">Play solo or duo anytime with <b>🤖 + Add Bot</b>, or host up to <b>10 friends</b> + live audience with zero accounts needed.</p>
+    <button id="howto-ok" class="btn btn-primary full" type="button">Got it — let's bluff!</button>
+  </div>
+</div>
 <div id="share-modal" class="modal hidden" role="dialog" aria-label="Share your results"><div class="modal-card card"><canvas id="share-canvas" width="1080" height="1350"></canvas><div class="share-actions"><button id="share-go" class="btn btn-primary" type="button">📤 Share</button><button id="share-save" class="btn btn-mint" type="button">⬇️ Save picture</button><button id="share-close" class="btn btn-ghost" type="button">Close</button></div></div></div>
 <div id="floaters" class="floaters" aria-hidden="true"></div>
 <canvas id="confetti" aria-hidden="true"></canvas>

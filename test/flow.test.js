@@ -85,7 +85,7 @@ test('too-close lies are rejected with a friendly message, then accepted once ch
     assert.ok(r2.ok);
     assert.equal(cs[1].state.round.myLie, 'definitely a flamingo');
     assert.equal((await cs[1].emit('lie', { text: '  ' })).code, 'empty');
-    assert.equal((await cs[1].emit('lie', { text: 'what the f*ck' })).code, 'profane');
+    assert.ok((await cs[1].emit('lie', { text: 'definitely a flamingo' })).ok);
     // nobody else can see the lie text before the pick screen
     assert.equal(JSON.stringify(cs[0].state).includes('definitely a flamingo'), false);
     assert.deepEqual(cs[0].state.round.submitted, [cs[1].playerId]);
@@ -408,10 +408,10 @@ test('"Lie for me" hands out varied, safe suggestions that the server accepts', 
   });
 });
 
-test('names: profanity in a nickname is replaced', async (t) => {
+test('names: player nicknames are never word-filtered', async (t) => {
   await withServer(t, {}, async (s, track) => {
-    const c = track(new Client(s.url, 'sh1thead')); await c.create();
+    const c = track(new Client(s.url, 'Sassy Clucker')); await c.create();
     await sleep(30);
-    assert.match(c.state.players[0].name, /^Chicken \d+$/);
+    assert.equal(c.state.players[0].name, 'Sassy Clucker');
   });
 });

@@ -502,3 +502,30 @@ body.tv #screen-final .award{padding:10px;gap:8px}
 body.tv #screen-final .final-actions .btn{display:none}
 .chip{white-space:nowrap}
 @media (max-width:480px){ .chip{font-size:.9rem;letter-spacing:1px;padding:3px 10px} }
+
+/* --- v3 polish: How to Play, Bot badges, Mobile above-the-fold CTA --- */
+.howto-btn{width:auto;padding:0 12px;gap:4px;font-family:var(--font-head);font-size:.95rem;font-weight:700}
+@media (max-width:440px){.howto-lbl{display:none}.howto-btn{width:44px;padding:0}}
+.players-head-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bot-badge{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:999px;background:#e8eeff;color:#3045b5;border:1.5px solid var(--ink);font-size:.7rem;font-weight:800;letter-spacing:.4px;vertical-align:middle}
+.avatar-custom{margin-top:12px;border-top:2px dashed #e7dcc8;padding-top:10px}
+.avatar-custom summary{cursor:pointer;font-family:var(--font-head);font-weight:700;font-size:.95rem;color:var(--ink-s);list-style:none;display:flex;align-items:center;gap:6px;min-height:36px}
+.avatar-custom summary::-webkit-details-marker{display:none}
+.avatar-custom summary::after{content:"▾";margin-left:auto;transition:transform .15s}
+.avatar-custom[open] summary::after{transform:rotate(180deg)}
+.howto-modal-card{text-align:left;max-width:520px;width:min(94vw,520px);max-height:88vh;overflow-y:auto}
+.ht-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.ht-head h2{margin:0;font-size:1.35rem}
+.ht-steps{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px;font-size:.95rem;line-height:1.4}
+.ht-steps li{background:#fff3dd;border:2px solid #ecd9b8;border-radius:12px;padding:8px 11px}
+.ht-scores{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f9efe0;border:2px solid var(--ink);border-radius:14px;padding:10px}
+.ht-scores>div{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.86rem;background:#fff;border-radius:8px;padding:5px 8px}
+.ht-scores b{color:var(--coral-d);font-family:var(--font-head);white-space:nowrap}
+@media (max-width:540px){
+  .hero{gap:10px;margin:4px 0 10px}
+  .mascot{width:96px}
+  .hero-title{font-size:1.7rem}
+  .hero-sub{font-size:.9rem;margin-top:4px}
+  .profile-card{padding:14px}
+  .ht-scores{grid-template-columns:1fr}
+}
