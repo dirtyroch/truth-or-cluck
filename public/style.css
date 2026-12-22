@@ -529,3 +529,14 @@ body.tv #screen-final .final-actions .btn{display:none}
   .profile-card{padding:14px}
   .ht-scores{grid-template-columns:1fr}
 }
+
+/* Sheriff Cluck speech bubble on phones/desktop: a compact toast pinned under the top bar.
+   It never covers the nickname, Start, Join or audience controls, and a tap dismisses it. */
+body:not(.tv) .caption{top:calc(env(safe-area-inset-top,0px) + 70px);bottom:auto;left:50%;transform:translate(-50%,-14px);max-width:min(560px,calc(100vw - 20px));width:max-content;padding:8px 14px;font-size:.98rem;line-height:1.3;align-items:center;gap:8px;cursor:pointer;pointer-events:none;border-radius:14px;flex-wrap:wrap;justify-content:center;text-align:left}
+body:not(.tv) .caption.show{transform:translate(-50%,0);pointer-events:auto}
+body:not(.tv) .caption #caption-text{white-space:normal}
+body:not(.tv) .caption .cap-who{font-size:.9rem}
+@media (max-width:480px){ body:not(.tv) .caption{top:calc(env(safe-area-inset-top,0px) + 64px);font-size:.92rem;padding:7px 12px} }
+.mascot.tip svg{animation:hat-tip .6s ease}
+@keyframes hat-tip{0%{transform:none}35%{transform:rotate(-14deg) translateY(-6px) scale(1.04)}70%{transform:rotate(7deg)}100%{transform:none}}
+.mascot:focus-visible{outline:3px solid var(--lemon);outline-offset:4px;border-radius:12px}

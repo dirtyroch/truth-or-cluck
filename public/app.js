@@ -76,17 +76,26 @@
     wireMascot();
   }
   // tiny Easter eggs: Sheriff Cluck has opinions
-  const SAYS = ['Howdy!', 'Bwuk.', 'Much lie. Very bluff. Wow.', 'This is fine. 🔥', 'Stay hydrated, y\'all.', 'Never gonna lie to you.', 'Is this a... truth?', 'I\'m not fat, I\'m fluffy.', 'Everything\'s bigger in Texas, even my ego.'];
-  function wireMascot() {
+  const SAYS = ['Howdy!', 'Bwuk.', 'Much lie. Very bluff. Wow.', 'This is fine. 🔥', 'Stay hydrated, y\'all.', 'Never gonna lie to you.', 'Is this a... truth?', 'I\'m not fat, I\'m fluffy.', 'Everything\'s bigger in Texas, even my ego.', 'Tip of the hat to ya!', 'Bluff it. Pick it. Crow about it!'];
+  function sheriffReact(kind) {
     const m = $('#mascot'); if (!m) return;
-    m.onclick = () => {
-      S.tapped++; Sfx.unlock(); Sfx.play(S.tapped % 5 === 0 ? 'crow' : 'cluck');
-      const say = $('#mascot-say'); say.textContent = SAYS[(S.tapped - 1) % SAYS.length]; say.classList.add('show');
-      clearTimeout(say._t); say._t = setTimeout(() => say.classList.remove('show'), 1800);
-      m.classList.remove('hop'); void m.offsetWidth; m.classList.add('hop');
+    m.classList.remove('hop', 'tip'); void m.offsetWidth; m.classList.add(kind === 'tip' ? 'tip' : 'hop');
+  }
+  function wireMascot() {
+    const m = $('#mascot'); if (!m || m.dataset.wired) return;
+    m.dataset.wired = '1';
+    m.setAttribute('role', 'button'); m.setAttribute('tabindex', '0');
+    const tap = () => {
+      S.tapped++; Sfx.unlock(); Sfx.play(S.tapped % 3 === 0 ? 'crow' : 'cluck');
+      const line = SAYS[(S.tapped - 1) % SAYS.length];
+      showCaption(line, 2800);
+      sheriffReact(S.tapped % 2 ? 'hop' : 'tip');
       if (S.tapped === 7) { confetti(); toast('🌵 You found the secret cactus. Yee-haw!', 2600); }
     };
+    m.addEventListener('click', tap);
+    m.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } });
   }
+  wireMascot(); // wire right away, even before the socket connects
   function afterJoin(r, errSel) {
     if (!r || r.error) { if (errSel) { $(errSel).textContent = (r && r.error) || 'Could not join.'; } return false; }
     S.joined = true; S.code = r.code;
@@ -103,6 +112,8 @@
     document.body.dataset.phase = 'home';
     $('#room-chip').classList.add('hidden');
     show('screen-home');
+    Sfx.setPolicy({ music: true, voice: true });
+    Sfx.music('lobby');
     $('#home-error').textContent = msg || '';
   }
 
@@ -205,11 +216,21 @@
   }
   // captions for whatever the narrator says (TV and host phone)
   let capT;
-  Sfx.onSay = (text, dur) => {
+  function hideCaption() {
+    const c = $('#caption'); c.classList.remove('show');
+    const sh = $('#tv-sheriff'); if (sh) sh.classList.remove('talking');
+    clearTimeout(capT); setTimeout(() => { if (!c.classList.contains('show')) c.classList.add('hidden'); }, 400);
+  }
+  function showCaption(text, ms = 3500) {
     const c = $('#caption'); $('#caption-text').textContent = text; c.classList.remove('hidden'); c.classList.add('show');
     const sh = $('#tv-sheriff'); if (sh) sh.classList.add('talking');
-    clearTimeout(capT); capT = setTimeout(() => { c.classList.remove('show'); if (sh) sh.classList.remove('talking'); setTimeout(() => c.classList.add('hidden'), 400); }, dur * 1000 + 600);
-  };
+    sheriffReact(Math.random() < 0.5 ? 'hop' : 'tip');
+    clearTimeout(capT); capT = setTimeout(hideCaption, isTV ? Math.max(ms, 5000) : ms);
+  }
+  // dur used to be multiplied by 1000 again, so the bubble stayed up for ~an hour and covered the Join form.
+  Sfx.onSay = (text, dur) => showCaption(text, Math.min(3500, Math.max(2600, (Number(dur) || 3200) * 0.7)));
+  $('#caption').addEventListener('click', hideCaption);
+  $('#caption').setAttribute('title', 'Tap to dismiss');
   // little extras: TV corner QR, act splash, audience chip, tap-to-start nudge
   function chrome(s) {
     const corner = $('#tv-corner'); const show = isTV && s.phase !== 'lobby';

@@ -75,7 +75,7 @@ window.Sfx = (() => {
   };
 
   let unlocked = false;
-  let wanted = null;
+  let wanted = 'lobby'; // home screen plays the lobby loop too (starts on the first tap)
   let tense = false;
   let activeTrack = null;
   let activeEl = null;
@@ -90,7 +90,9 @@ window.Sfx = (() => {
     if (!musicEls.has(name)) {
       const el = new Audio(src);
       el.loop = true;
-      el.preload = 'none';
+      el.preload = 'auto';
+      el.setAttribute('playsinline', '');
+      el.setAttribute('webkit-playsinline', '');
       el.volume = 0;
       musicEls.set(name, el);
     }
@@ -105,7 +107,7 @@ window.Sfx = (() => {
 
   function applyMusicState() {
     const target = musicOn() && unlocked && !document.hidden ? effectiveTrack() : null;
-    const vol = Math.max(0, Math.min(1, Number(settings.musicVol) || 0)) * 0.65;
+    const vol = Math.max(0, Math.min(1, Number(settings.musicVol) || 0)) * 0.85;
     if (activeTrack && activeTrack !== target && activeEl) {
       try { activeEl.pause(); } catch { /* ignore */ }
       activeEl = null;
@@ -122,9 +124,16 @@ window.Sfx = (() => {
       activeTrack = target;
       activeEl = el;
       const p = el.play();
-      if (p && p.catch) p.catch(() => {});
+      if (p && p.then) {
+        p.then(() => { playing = true; emit(); }).catch(() => {
+          // iOS refused this attempt (gesture not accepted yet): the element stays paused,
+          // and the next tap/touchend/click retries via onGesture.
+          playing = false;
+        });
+      }
     }
   }
+  let playing = false;
 
   function playFile(name, gain = 1) {
     if (!settings.sfx || !SFX_FILES[name]) return;
@@ -153,20 +162,37 @@ window.Sfx = (() => {
     if (p && p.catch) p.catch(() => {});
   }
 
+  function setSession() {
+    // iOS 16.4+: play through the silent switch like a media app, so music is heard with the ringer off.
+    try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch { /* ignore */ }
+  }
+
   function unlock() {
+    setSession();
     if (!unlocked) {
       unlocked = true;
       emit();
     }
     applyMusicState();
+    // If the browser refused play() on this gesture, the element stays paused; later taps retry below.
   }
 
-  // Unlock on first user interaction; pause when tab is hidden
-  const onGesture = () => unlock();
-  window.addEventListener('pointerdown', onGesture, { passive: true });
-  window.addEventListener('keydown', onGesture, { passive: true });
-  window.addEventListener('touchstart', onGesture, { passive: true });
-  document.addEventListener('visibilitychange', () => applyMusicState());
+  // Unlock on user interaction. iOS Safari grants media playback on touchend/click (pointerdown/touchstart
+  // alone are not always accepted), so listen to all of them and retry on EVERY gesture while music
+  // should be playing but the element is paused.
+  const onGesture = () => {
+    if (!unlocked) { unlock(); return; }
+    if (musicOn() && !document.hidden) {
+      const t = effectiveTrack();
+      const el = t && getMusicEl(t);
+      if (!el || el.paused || activeTrack !== t) applyMusicState();
+    }
+  };
+  ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'click', 'keydown'].forEach(ev =>
+    window.addEventListener(ev, onGesture, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setSession(); applyMusicState(); });
+  window.addEventListener('pageshow', () => { if (!document.hidden && unlocked) applyMusicState(); });
+  setSession();
 
   const api = {
     onSay: null,
@@ -203,7 +229,8 @@ window.Sfx = (() => {
       playFile(name, gain);
     },
     say(event, opts = {}) {
-      if (!voiceOn()) return;
+      // Quips are on-screen text bubbles now, so every phone shows them; the recorded cue follows the speaker policy.
+      if (!settings.voice) return;
       const lines = QUIPS[event];
       if (!lines || !lines.length) return;
       const now = Date.now();
@@ -213,7 +240,7 @@ window.Sfx = (() => {
       const idx = (prev + 1) % lines.length;
       lastQuipIdx.set(event, idx);
       const text = lines[idx];
-      if (unlocked && settings.sfx) {
+      if (unlocked && settings.sfx && voiceOn()) {
         const cue = (event === 'twin' || event === 'double' || event === 'final') ? 'sharp' : 'cluck';
         playFile(cue, Math.max(0.2, Math.min(0.65, Number(settings.voiceVol) || 0.5)));
       }

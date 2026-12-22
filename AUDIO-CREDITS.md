@@ -7,12 +7,14 @@ Zero synthesized Web Audio API oscillators, zero generated noise buffers, zero E
 
 | File | Phase | Description | Source | License |
 |---|---|---|---|---|
-| `audio/music_lobby.mp3` | Home / Lobby | Saloon ragtime piano ("Maple Leaf Rag", Scott Joplin) | Public Domain recording, via Roch 'Em `maple-leaf-rag.mp3` | Public Domain |
-| `audio/music_write.mp3` | Write phase | Upbeat acoustic market loop | CC0 instrumental, via Roch Island `music_market.mp3` | CC0 1.0 |
-| `audio/music_pick.mp3` | Pick phase | Playful exploration acoustic loop | CC0 instrumental, via Roch Island `music_explore.mp3` | CC0 1.0 |
-| `audio/music_reveal.mp3` | Reveal / Standings | Festive tavern celebration loop | CC0 instrumental, via Roch Island `music_feast.mp3` | CC0 1.0 |
-| `audio/music_final.mp3` | Final podium | Celebratory victory theme | CC0 instrumental, via Roch Island `music_victory.mp3` | CC0 1.0 |
-| `audio/music_tense.mp3` | Final Cluck / Countdown | High-stakes showdown loop | CC0 instrumental, via Roch Island `music_battle.mp3` | CC0 1.0 |
+| `audio/music_lobby.mp3` | Home / Lobby | Upbeat Western swing / hillbilly hoedown | Kevin MacLeod, "Hillbilly Swing" (https://archive.org/download/freepd/world/Hillbilly%20Swing.mp3) | CC0 1.0 |
+| `audio/music_write.mp3` | Write phase | Bouncy barnyard hoedown | Rafael Krux, "Barnville" (https://archive.org/download/freepd/comedy/Barnville.mp3) | CC0 1.0 |
+| `audio/music_pick.mp3` | Pick phase | Country / bluegrass pickin' | Kevin MacLeod, "Still Pickin" (https://archive.org/download/freepd/upbeat/Still%20Pickin.mp3) | CC0 1.0 |
+| `audio/music_reveal.mp3` | Reveal / Standings | Banjo country loop (32 s, loops on itself) | Kevin MacLeod, "Lukewarm Banjo" (https://archive.org/download/freepd/misc/Lukewarm%20Banjo.mp3) | CC0 1.0 |
+| `audio/music_final.mp3` | Final podium | Bluegrass strings + funk organ barnstormer | Brian Boyko, "Born Barnstormers" (https://archive.org/download/freepd/Page2/Born%20Barnstomers.mp3) | CC0 1.0 |
+| `audio/music_tense.mp3` | Final Cluck / Countdown | Spaghetti-Western style showdown | Rafael Krux, "Ghost Town" (https://archive.org/download/freepd/comedy/Ghost%20Town.mp3) | CC0 1.0 |
+
+All music above comes from FreePD.com, whose whole catalog was released under CC0 1.0 (the site has since closed; files retrieved from the Internet Archive mirror https://archive.org/details/freepd). Each file was trimmed, given a 1.5 s crossfaded loop seam, loudness-matched to about -17 LUFS and encoded as 112 kbps stereo MP3. No music file is shared with any other Roch Game.
 
 ## Sound Effects
 
