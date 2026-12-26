@@ -172,26 +172,29 @@ test('autosubmit: a lie that arrives right at the deadline still counts, empty o
   });
 });
 
-test('acts: x1, x1, x2, x2 and a two-question x3 Final Cluck in a 5-round game', async (t) => {
+test('acts: x1, x1, x2, x2 and a single-question x3 Final Cluck in a 5-round game', async (t) => {
   await withServer(t, {}, async (s, track) => {
     const cs = await lobby(s.url, 3); cs.forEach(track);
     await cs[0].emit('settings', { rounds: 5 });
     await cs[0].emit('start');
-    const mults = [], truths = [], parts = [];
-    for (let i = 0; i < 6; i++) {
+    const mults = [], kinds = [], truths = [], phases = [];
+    for (let i = 0; i < 5; i++) {
       await Promise.all(cs.map(c => c.until(st => (st.phase === 'write' || st.phase === 'pick') && st.round.idx === i)));
-      mults.push(cs[0].state.round.mult); parts.push(cs[0].state.round.part);
+      phases.push(cs[0].state.phase); // every round, the Final Cluck included, starts with writing
+      mults.push(cs[0].state.round.mult); kinds.push(cs[0].state.round.kind);
+      assert.equal(cs[0].state.round.twin, undefined);
       await playQuestion(cs, { truthPickers: ['Ava'], tag: String(i) });
       await cs[0].phase('standings');
       truths.push(cs[0].state.round.deltas[cs[0].playerId].truth);
     }
-    assert.deepEqual(mults, [1, 1, 2, 2, 3, 3]);
-    assert.deepEqual(parts, [0, 0, 0, 0, 1, 2]);
-    assert.deepEqual(truths, [500, 500, 1000, 1000, 1500, 1500]);
+    assert.deepEqual(mults, [1, 1, 2, 2, 3]);
+    assert.deepEqual(kinds, ['normal', 'normal', 'normal', 'normal', 'final']);
+    assert.deepEqual(phases, ['write', 'write', 'write', 'write', 'write']);
+    assert.deepEqual(truths, [500, 500, 1000, 1000, 1500]);
     await cs[0].phase('final');
     assert.equal(cs[0].state.final.total, 5);
     const ava = cs[0].state.players.find(p => p.name === 'Ava');
-    assert.ok(ava.score >= 6000, 'score ' + ava.score);
+    assert.ok(ava.score >= 4500, 'score ' + ava.score);
   });
 });
 

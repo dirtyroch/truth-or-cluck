@@ -63,10 +63,10 @@ test('scoring: shared lies pay every author per player fooled; multiplier applie
 });
 
 test('acts: x1, then x2, and the last round is the x3 Final Cluck; one Quickdraw mid-game on 7+ rounds', () => {
-  const kinds = (n) => planRounds(n).map(r => r.mult + (r.kind === 'quick' ? 'q' : r.kind === 'twin' ? 'T' : '')).join(' ');
-  assert.equal(kinds(5), '1 1 2 2 3T');
-  assert.equal(kinds(7), '1 1 1q 2 2 2 3T');
-  assert.equal(kinds(10), '1 1 1 1 1q 2 2 2 2 3T');
+  const kinds = (n) => planRounds(n).map(r => r.mult + (r.kind === 'quick' ? 'q' : r.kind === 'final' ? 'F' : '')).join(' ');
+  assert.equal(kinds(5), '1 1 2 2 3F');
+  assert.equal(kinds(7), '1 1 1q 2 2 2 3F');
+  assert.equal(kinds(10), '1 1 1 1 1q 2 2 2 2 3F');
   assert.equal(planRounds(7).filter(r => r.kind === 'quick').length, 1);
   assert.equal(planRounds(5).filter(r => r.kind === 'quick').length, 0);
   assert.equal(likeBonus(3), 300);

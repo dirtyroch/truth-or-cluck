@@ -187,7 +187,7 @@
     Sfx.setPolicy({ music: mainSpeaker, voice: mainSpeaker });
     const r = s.round;
     let track = TRACK[s.phase] || 'lobby';
-    if (r && r.kind === 'twin' && (s.phase === 'write' || s.phase === 'pick')) track = 'finale';
+    if (r && r.kind === 'final' && (s.phase === 'write' || s.phase === 'pick')) track = 'finale';
     Sfx.music(track);
     // narrator, once per moment
     const k = (name) => { const key = `${s.code}:${name}`; if (S.said[key]) return false; S.said[key] = 1; return true; };
@@ -197,18 +197,16 @@
       if (s.players.length < 3 && k('lobby')) setTimeout(() => { if (S.st && S.st.phase === 'lobby') Sfx.say('lobby', { priority: 1 }); }, 14000);
     } else if (r && s.phase === 'write') {
       if (r.idx === 0) { if (k('start')) Sfx.say('start', { priority: 2 }); }
-      else if (r.kind === 'twin') { if (k('twin' + r.idx)) Sfx.say('twin', { priority: 3 }); }
+      else if (r.kind === 'final') { if (k('finalq' + r.idx)) Sfx.say('finalq', { priority: 3 }); }
       else if (r.kind === 'quick') { if (k('quick')) Sfx.say('quick', { priority: 3 }); }
       else if (r.act === 2 && k('act2')) Sfx.say('write2', { priority: 2 });
       else if (r.idx % 2 === 1 && k('w' + r.idx)) Sfx.say('write', { priority: 1 });
     } else if (r && s.phase === 'pick') {
-      if (r.part === 2) { if (k('pick2')) Sfx.say('pick2', { priority: 2 }); }
-      else if (s.crowd.count > 0 && k('crowd')) Sfx.say('crowd', { priority: 2 });
+      if (s.crowd.count > 0 && k('crowd')) Sfx.say('crowd', { priority: 2 });
       else if (r.idx % 2 === 0 && k('p' + r.idx)) Sfx.say('pick', { priority: 1 });
     } else if (r && s.phase === 'standings') {
       const ds = Object.values(r.deltas || {});
-      if (ds.some(d => d.double) && k('double' + r.idx)) Sfx.say('double', { priority: 3 });
-      else if (s.players.some(p => p.streak >= 3) && k('streak' + r.idx)) Sfx.say('streak', { priority: 2 });
+      if (s.players.some(p => p.streak >= 3) && k('streak' + r.idx)) Sfx.say('streak', { priority: 2 });
       else if (r.idx % 3 === 1 && k('st' + r.idx)) Sfx.say('standings', { priority: 1 });
     } else if (s.phase === 'final') {
       if (k('final')) { Sfx.say('final', { priority: 3 }); setTimeout(() => Sfx.say('win', { priority: 2 }), 4200); setTimeout(() => Sfx.say('again', { priority: 1 }), 16000); }
@@ -243,14 +241,11 @@
       if (S.splashFor !== key) {
         S.splashFor = key;
         if (r.idx === 0) splash('Round 1', 'Let\'s bluff!', 'Write a lie. Spot the truth. Fool your friends.', 'start');
-        else if (r.kind === 'twin') splash('The big finish', 'FINAL CLUCK ×3', 'ONE lie has to fool them on TWO questions', 'twin');
-        else if (r.kind === 'quick') splash('Quickdraw!', '⚡ Half the time', 'Type fast, cowpokes', 'quick');
+        else if (r.kind === 'final') splash('The big finish', 'FINAL CLUCK ×3', 'One last question — every point counts triple!', 'sharp');
+        else if (r.kind === 'quick') splash('Quickdraw!', '⚡ Shorter timers', 'Type fast, cowpokes', 'quick');
         else if (r.act === 2 && (r.idx === 0 || S.lastAct !== 2)) splash('Act two', 'DOUBLE POINTS ×2', 'Every point counts twice from here', 'start');
         S.lastAct = r.act;
       }
-    }
-    if (r && s.phase === 'pick' && r.part === 2) {
-      const key = `${s.code}:${r.idx}`; if (S.splashFor !== key) { S.splashFor = key; splash('Part two', 'SAME LIES', 'Did your lie fool them again? Double cross = +500', 'quick'); }
     }
   }
   let splashT;
@@ -350,7 +345,7 @@
     }
     // suspense music over the last seconds of a timer (on whichever device plays the music)
     const left = (s.phase === 'write' || s.phase === 'pick') ? (r.deadline - now()) / 1000 : 99;
-    Sfx.tension(left <= 8 && left > 0 && r.kind !== 'twin');
+    Sfx.tension(left <= 8 && left > 0 && r.kind !== 'final');
   }, 100);
 
   // ---------- who row ----------
@@ -367,14 +362,14 @@
   // ---------- write ----------
   function headPills(prefix, s) {
     const r = s.round;
-    $(`#${prefix}-count`).textContent = r.kind === 'twin' ? `Round ${r.no} of ${r.rounds}` : `Round ${r.no} of ${r.rounds}`;
+    $(`#${prefix}-count`).textContent = `Round ${r.no} of ${r.rounds}`;
     const c = $(`#${prefix}-cat`); if (c) c.textContent = `${r.catIcon} ${r.catLabel}`;
     const a = $(`#${prefix}-act`);
-    const actText = r.kind === 'quick' ? '⚡ Quickdraw' : r.kind === 'twin' ? `Part ${r.part} of 2` : r.act === 2 ? 'Act 2' : '';
+    const actText = r.kind === 'quick' ? '⚡ Quickdraw' : r.kind === 'final' ? '🔥 Final Cluck' : r.act === 2 ? 'Act 2' : '';
     a.classList.toggle('hidden', !actText); a.textContent = actText;
     const m = $(`#${prefix}-mult`); m.classList.toggle('hidden', r.mult <= 1);
-    m.textContent = r.mult > 1 ? (r.kind === 'twin' ? `FINAL CLUCK ×${r.mult}` : `×${r.mult}`) : '';
-    document.body.dataset.act = r.kind === 'twin' ? 'twin' : String(r.act);
+    m.textContent = r.mult > 1 ? (r.kind === 'final' ? `FINAL CLUCK ×${r.mult}` : `×${r.mult}`) : '';
+    document.body.dataset.act = r.kind === 'final' ? 'final' : String(r.act);
   }
   function renderWrite(s) {
     show('screen-write');
@@ -385,9 +380,6 @@
     if (fresh) {
       S.key = { write: key }; S.autoSent = false; S.lastTick = -1;
       $('#w-question').innerHTML = questionHTML(r.text);
-      const q2 = $('#w-question2'), tag = $('#w-twin-tag');
-      q2.classList.toggle('hidden', !(r.twin && r.part === 1)); tag.classList.toggle('hidden', !(r.twin && r.part === 1));
-      if (r.twin && r.part === 1) { $('#w-question').innerHTML = '<span class="qn">1</span> ' + questionHTML(r.twin.texts[0]); q2.innerHTML = '<span class="qn">2</span> ' + questionHTML(r.twin.texts[1]); tag.textContent = 'One lie · two questions · triple points'; }
       const inp = $('#w-input'); inp.value = ''; $('#w-chars').textContent = '0/42'; $('#w-error').textContent = '';
       Sfx.play('flip');
       if (!isTV && r.isParticipant) setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch { /* ignore */ } }, 350);
@@ -448,8 +440,6 @@
     if (fresh) {
       S.key = { pick: key }; S.lastTick = -1;
       $('#p-question').innerHTML = questionHTML(r.text);
-      const pt = $('#p-twin-tag'); pt.classList.toggle('hidden', !r.twin);
-      if (r.twin) pt.textContent = r.part === 1 ? 'Final Cluck · part 1 of 2' : 'Final Cluck · part 2 of 2 · same lies';
       Sfx.play('flip');
       const ul = $('#p-options');
       ul.innerHTML = r.options.map((o, i) => `<li><button class="opt ${isTV ? 'view' : ''}" data-id="${o.id}" ${isTV ? 'tabindex="-1"' : ''}><span class="letter">${'ABCDEFGHIJ'[i]}</span><span class="otext">${esc(o.text)}</span></button></li>`).join('');
@@ -597,19 +587,18 @@
     if (d.fooled) bits.push(`fooled +${d.fooled}`);
     if (d.streak) bits.push(`🔥 streak +${d.streak}`);
     if (d.sharp) bits.push(`🎯 sharp eye +${d.sharp}`);
-    if (d.double) bits.push(`🎭 double cross +${d.double}`);
     if (d.crowd) bits.push(`🎟️ crowd +${d.crowd}`);
     if (d.likes) bits.push(`👍 +${d.likes}`);
     return bits.join(' · ');
   }
-  const statLine = (t) => [`🎯 ${t.truths} truths`, `😈 ${t.fooled} fooled`, t.bestStreak >= 2 ? `🔥 ${t.bestStreak} streak` : '', t.sharp ? `🎯 ${t.sharp} sharp` : '', t.doubles ? `🎭 ${t.doubles} double` : ''].filter(Boolean).join(' · ');
+  const statLine = (t) => [`🎯 ${t.truths} truths`, `😈 ${t.fooled} fooled`, t.bestStreak >= 2 ? `🔥 ${t.bestStreak} streak` : '', t.sharp ? `🎯 ${t.sharp} sharp` : ''].filter(Boolean).join(' · ');
   function renderBoard(el, s, { from, deltas, mult, final, stats }) {
     const rows = s.players.slice().sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
     const max = Math.max(1, ...rows.map(p => p.score));
     let rank = 0, last = null, shownRank = 0;
     el.innerHTML = rows.map((p, i) => {
       rank = i + 1; if (p.score !== last) shownRank = rank; last = p.score;
-      const d = deltas && deltas[p.id]; const tot = d ? (d.truth || 0) + (d.fooled || 0) + (d.likes || 0) + (d.streak || 0) + (d.sharp || 0) + (d.crowd || 0) + (d.double || 0) : 0;
+      const d = deltas && deltas[p.id]; const tot = d ? (d.truth || 0) + (d.fooled || 0) + (d.likes || 0) + (d.streak || 0) + (d.sharp || 0) + (d.crowd || 0) : 0;
       const medal = final && shownRank <= 3 ? ['🥇', '🥈', '🥉'][shownRank - 1] : shownRank;
       return `<li class="brow ${p.id === s.you ? 'me' : ''}" data-id="${p.id}"><div class="bar" data-to="${Math.round(p.score / max * 100)}" data-from="${Math.round((from ? (p.prev || 0) : p.score) / max * 100)}"></div>
         <span class="rank">${medal}</span>${avatar(p, 'sm')}<span class="nm"><span class="nmt">${esc(p.name)}${(p.streak || 0) >= 2 && !final ? ` <span class="flame" title="${p.streak} truths in a row">🔥${p.streak}</span>` : ''}</span>${deltas ? `<span class="bk">${esc(breakdown(d, mult))}</span>` : (final && stats && stats[p.id] ? `<span class="bk">${esc(statLine(stats[p.id]))}</span>` : '')}</span>
@@ -631,9 +620,9 @@
     show('screen-standings');
     const r = s.round;
     const key = `s${s.code}:${r.idx}`;
-    $('#s-count').textContent = r.part === 1 ? `Halfway through the Final Cluck` : `After round ${r.no} of ${r.rounds}`;
+    $('#s-count').textContent = `After round ${r.no} of ${r.rounds}`;
     $('#s-next').textContent = r.idx + 1 >= r.total ? 'See results ▶' : 'Next question ▶';
-    const sd = Object.values(r.deltas || {}); if (sd.some(d => d.double)) Sfx.play('double'); else if (sd.some(d => d.sharp)) Sfx.play('sharp'); else if (sd.some(d => d.streak)) Sfx.play('streak');
+    const sd = Object.values(r.deltas || {}); if (sd.some(d => d.sharp)) Sfx.play('sharp'); else if (sd.some(d => d.streak)) Sfx.play('streak');
     if (S.key.standings === key) return;
     S.key = { standings: key };
     renderBoard($('#s-board'), s, { from: true, deltas: r.deltas, mult: r.mult });
@@ -659,7 +648,6 @@
     if (aw.truthSeeker) A.push(['🤠', 'Sharpest Sheriff', `${nameOf(aw.truthSeeker.id)}`, `found the truth ${aw.truthSeeker.count}×`]);
     if (aw.hotStreak && aw.hotStreak.count >= 2) A.push(['🔥', 'Hot Streak', `${nameOf(aw.hotStreak.id)}`, `${aw.hotStreak.count} truths in a row`]);
     if (aw.sharpEye) A.push(['🎯', 'Sharp Eye', `${nameOf(aw.sharpEye.id)}`, `spotted ${aw.sharpEye.count} truth${aw.sharpEye.count === 1 ? '' : 's'} that few others did`]);
-    if (aw.doubleCross) A.push(['🎭', 'Double Crosser', `${nameOf(aw.doubleCross.id)}`, `fooled folks on both Final Cluck questions`]);
     if (aw.funniest) A.push(['🤣', 'Funniest Lie', `“${esc(aw.funniest.text)}”`, `by ${aw.funniest.authors.map(nameOf).join(' & ')} · ${aw.funniest.likes} 👍`]);
     else if (aw.crowdFavorite) A.push(['👍', 'Crowd Favorite', `${nameOf(aw.crowdFavorite.id)}`, `${aw.crowdFavorite.count} thumbs up`]);
     $('#f-awards').innerHTML = A.map(([i, t, v, d], n) => `<div class="award" style="animation-delay:${0.9 + n * 0.15}s"><span class="ai">${i}</span><div><div class="at">${t}</div><div class="av ${t === 'Funniest Lie' ? 'aq' : ''}">${v}</div><div class="muted small">${d}</div></div></div>`).join('');

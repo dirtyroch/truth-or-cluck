@@ -42,14 +42,13 @@ const HABITS = ['eager', 'eager', 'slow', 'cheeky', 'refresher', 'idle', 'liker'
 
   async function playRound(idx) {
     stats.questions++;
-    await Promise.all(bots.map(b => b.c.until(s => ((s.phase === 'write' || (s.phase === 'pick' && s.round.part === 2)) && s.round.idx === idx) || s.phase === 'final', 8000).catch(() => bad(`${b.c.name} never saw write ${idx}`))));
+    await Promise.all(bots.map(b => b.c.until(s => (s.phase === 'write' && s.round.idx === idx) || s.phase === 'final', 8000).catch(() => bad(`${b.c.name} never saw write ${idx}`))));
     if (host.state.phase === 'final') return;
     const st = host.state; const q = BANK.find(x => x.text === st.round.text);
     if (seenQ.has(q.id)) bad('question repeated: ' + q.text); seenQ.add(q.id);
-    const part2 = st.round.part === 2; if (st.round.part) stats.twinParts = (stats.twinParts || 0) + 1;
     // all views agree on the question
     for (const b of bots) if (b.c.state.round && b.c.state.round.text !== st.round.text) bad(`${b.c.name} sees a different question`);
-    const writers = part2 ? [] : bots.map(async (b) => {
+    const writers = bots.map(async (b) => {
       const c = b.c;
       if (!c.state.round.isParticipant) { notes.includes('late joiner sat out the question they joined in') || notes.push('late joiner sat out the question they joined in'); return; }
       if (b.habit === 'idle' && Math.random() < 0.5) { stats.idleWrites++; return; }
@@ -111,8 +110,8 @@ const HABITS = ['eager', 'eager', 'slow', 'cheeky', 'refresher', 'idle', 'liker'
     await host.phase('standings', 8000).catch(() => bad('stuck in reveal ' + idx));
     const dl = host.state.round.deltas || {};
     for (const p of host.state.players) {
-      const d = dl[p.id] || { truth: 0, fooled: 0, likes: 0, streak: 0, sharp: 0, crowd: 0, double: 0 };
-      const parts = d.truth + d.fooled + d.likes + d.streak + d.sharp + d.crowd + d.double;
+      const d = dl[p.id] || { truth: 0, fooled: 0, likes: 0, streak: 0, sharp: 0, crowd: 0 };
+      const parts = d.truth + d.fooled + d.likes + d.streak + d.sharp + d.crowd;
       const gained = p.score - (before[p.id] || 0);
       if (gained !== parts) bad(`q${idx + 1}: ${p.name} gained ${gained} but breakdown sums to ${parts}`);
       if (d.truth > 0 !== truth.pickers.includes(p.id)) bad(`q${idx + 1}: ${p.name} truth points disagree with who found the truth`);
@@ -137,7 +136,7 @@ const HABITS = ['eager', 'eager', 'slow', 'cheeky', 'refresher', 'idle', 'liker'
     bots.push({ c: late, habit: 'eager', late: true });
   };
 
-  for (let i = 0; i <= ROUNDS; i++) { // +1: the Final Cluck is two questions
+  for (let i = 0; i < ROUNDS; i++) {
     if (host.state.phase === 'final') break;
     if (i === 2 && N < 10) await lateJoiner();
     if (i === 4 && N >= 6) { // host kicks the idle player

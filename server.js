@@ -5,7 +5,6 @@ const express = require('express');
 const { Server } = require('socket.io');
 const QRCode = require('qrcode');
 const { BANK, CATEGORIES, pickQuestions } = require('./lib/questions');
-const { pickTwin } = require('./lib/twins');
 const { tooClose, cleanLine, cleanName, normalize } = require('./lib/text');
 const { POINTS, HALF, planRounds, streakBonus, isSharp, buildOptions, scoreRound, likeBonus, shuffle } = require('./lib/game');
 
@@ -16,6 +15,7 @@ const AVATAR_COLORS = ['#ff6b5b', '#ffb238', '#ffe066', '#5ad1a7', '#4cc9f0', '#
 const CODE_CHARS = 'BCDFGHJKLMNPQRSTVWXZ';
 const ROUND_CHOICES = [5, 7, 10];
 const PACES = [0.75, 1, 1.5];
+const QUICK_SPEED = 2 / 3;            // Quickdraw: two-thirds of the normal timers (was half)
 const REACTIONS = ['😂', '😱', '👏', '🔥', '🐔'];
 const LIE_MAX = 42;
 const BOT_ROSTER = [
@@ -84,7 +84,7 @@ function createGameServer(opts = {}) {
       id, name, isBot: false,
       avatar: { emoji: AVATAR_EMOJI.includes(av.emoji) ? av.emoji : AVATAR_EMOJI[0], color: AVATAR_COLORS.includes(av.color) ? av.color : AVATAR_COLORS[0] },
       socketId: null, connected: false, dropTimer: null, offlineSince: 0, score: 0,
-      streak: 0, stats: { truths: 0, fooled: 0, likes: 0, sharp: 0, bestStreak: 0, doubles: 0, halfLies: 0 },
+      streak: 0, stats: { truths: 0, fooled: 0, likes: 0, sharp: 0, bestStreak: 0, halfLies: 0 },
     };
   }
   function makeBot(room) {
@@ -97,7 +97,7 @@ function createGameServer(opts = {}) {
       id, name, isBot: true,
       avatar: { emoji: pick.emoji, color: pick.color },
       socketId: null, connected: true, dropTimer: null, offlineSince: 0, score: 0,
-      streak: 0, stats: { truths: 0, fooled: 0, likes: 0, sharp: 0, bestStreak: 0, doubles: 0, halfLies: 0 },
+      streak: 0, stats: { truths: 0, fooled: 0, likes: 0, sharp: 0, bestStreak: 0, halfLies: 0 },
     };
   }
 
@@ -128,12 +128,11 @@ function createGameServer(opts = {}) {
   function roundView(room, pid) {
     const g = room.game, r = g.round;
     const rv = {
-      idx: r.idx, total: g.qs.length, no: r.no, rounds: g.rounds, act: r.act, kind: r.kind, part: r.part, mult: r.mult,
+      idx: r.idx, total: g.qs.length, no: r.no, rounds: g.rounds, act: r.act, kind: r.kind, mult: r.mult,
       cat: r.q.cat, catLabel: CATEGORIES[r.q.cat].label, catIcon: CATEGORIES[r.q.cat].icon,
       text: r.q.text, deadline: r.deadline, duration: r.duration, participants: r.participants,
       isParticipant: pid ? r.participants.includes(pid) : false,
     };
-    if (r.part) rv.twin = { texts: [r.twin.a.text, r.twin.b.text], truths: r.part === 2 ? [r.twin.a.answer] : null };
     if (room.phase === 'write') {
       rv.submitted = r.participants.filter(id => r.lies.has(id));
       rv.myLie = pid && r.lies.has(pid) ? r.lies.get(pid) : null;
@@ -158,7 +157,7 @@ function createGameServer(opts = {}) {
     const fun = (room.game.funniest || []).slice().sort((a, b) => b.likes - a.likes)[0];
     return {
       bestLiar: top('fooled'), truthSeeker: top('truths'), crowdFavorite: top('likes'), funniest: fun && fun.likes > 0 ? fun : null,
-      hotStreak: top('bestStreak'), sharpEye: top('sharp'), doubleCross: top('doubles'),
+      hotStreak: top('bestStreak'), sharpEye: top('sharp'),
     };
   }
 
@@ -201,22 +200,17 @@ function createGameServer(opts = {}) {
   }
 
   // ---------- game flow ----------
-  const newStats = () => ({ truths: 0, fooled: 0, likes: 0, sharp: 0, bestStreak: 0, doubles: 0, halfLies: 0 });
+  const newStats = () => ({ truths: 0, fooled: 0, likes: 0, sharp: 0, bestStreak: 0, halfLies: 0 });
 
   function startGame(room) {
     for (const p of [...room.players.values()]) if (!p.connected) { room.players.delete(p.id); }
     for (const p of room.players.values()) { p.score = 0; p.streak = 0; p.stats = newStats(); }
     for (const a of room.audience.values()) { a.score = 0; }
     const plan = planRounds(room.settings.rounds);
-    const twin = pickTwin({ bible: room.settings.bible, used: room.used, rnd });
-    room.used.add(twin.a.id); room.used.add(twin.b.id);
-    const normals = pickQuestions(plan.length - 1, { bible: room.settings.bible, used: room.used, rnd });
-    const tq = (t, k) => ({ ...t, lies: twin.lies });
-    const slots = normals.map((q, i) => ({ q, part: 0, ...plan[i] }));
-    const last = plan[plan.length - 1];
-    slots.push({ q: tq(twin.a), part: 1, twin: { a: twin.a, b: twin.b }, ...last });
-    slots.push({ q: tq(twin.b), part: 2, twin: { a: twin.a, b: twin.b }, ...last });
-    room.game = { qs: slots, rounds: plan.length, idx: -1, round: null, funniest: [], twinFooled: new Set() };
+    // one question per round; the last round is the single-question, triple-points Final Cluck
+    const qs = pickQuestions(plan.length, { bible: room.settings.bible, used: room.used, rnd });
+    const slots = qs.map((q, i) => ({ q, ...plan[i] }));
+    room.game = { qs: slots, rounds: plan.length, idx: -1, round: null, funniest: [] };
     nextQuestion(room);
   }
 
@@ -226,20 +220,18 @@ function createGameServer(opts = {}) {
     g.idx++;
     if (g.idx >= g.qs.length) return finish(room);
     const slot = g.qs[g.idx];
-    const prev = g.round;
     const before = {};
     for (const p of room.players.values()) before[p.id] = p.score;
-    const speed = slot.kind === 'quick' ? 0.5 : 1;
+    const speed = slot.kind === 'quick' ? QUICK_SPEED : 1;
     const dur = Math.round(T.write * room.settings.pace * speed);
     g.round = {
-      idx: g.idx, q: slot.q, no: slot.no, act: slot.act, kind: slot.kind, part: slot.part, twin: slot.twin || null, speed, mult: slot.mult,
+      idx: g.idx, q: slot.q, no: slot.no, act: slot.act, kind: slot.kind, speed, mult: slot.mult,
       participants: [...room.players.keys()],
-      lies: slot.part === 2 && prev ? prev.lies : new Map(), half: slot.part === 2 && prev ? prev.half : new Set(),
+      lies: new Map(), half: new Set(),
       picks: new Map(), apicks: new Map(), likes: new Map(), suggested: new Map(), suggestedAll: new Set(),
       options: null, before, deltas: {}, crowdDeltas: {}, result: null, revealStartedAt: 0,
       deadline: Date.now() + dur, duration: dur,
     };
-    if (slot.part === 2) return startPick(room); // the same lie rides into the second half of the Final Cluck
     room.phase = 'write';
     emitState(room);
     scheduleBotWrites(room);
@@ -251,7 +243,7 @@ function createGameServer(opts = {}) {
     if (!r || room.phase !== 'write') return;
     const bots = r.participants.map(id => room.players.get(id)).filter(p => p && p.isBot);
     if (!bots.length) return;
-    const truths = r.part ? [r.twin.a, r.twin.b] : [r.q];
+    const truths = [r.q];
     const used = new Set([...r.lies.values()].map(v => normalize(v) || v.toLowerCase()));
     const delayMax = Math.min(2600, Math.max(80, Math.round(r.duration * 0.08)));
     const delayMin = Math.min(700, Math.max(30, Math.round(delayMax * 0.35)));
@@ -362,7 +354,7 @@ function createGameServer(opts = {}) {
     const stages = items.map(i => (i.kind === 'truth' || i.pickers.length || i.kind === 'lie') ? T.stage : T.stageQuiet);
     r.result = { items, stages };
     r.deltas = {};
-    const D = (pid) => (r.deltas[pid] = r.deltas[pid] || { truth: 0, fooled: 0, likes: 0, streak: 0, sharp: 0, crowd: 0, double: 0 });
+    const D = (pid) => (r.deltas[pid] = r.deltas[pid] || { truth: 0, fooled: 0, likes: 0, streak: 0, sharp: 0, crowd: 0 });
     for (const [pid, d] of Object.entries(deltas)) Object.assign(D(pid), d);
 
     // streaks and the sharp-eye bonus (only for players who took part in this question)
@@ -386,17 +378,11 @@ function createGameServer(opts = {}) {
         else if (o.kind === 'lie') for (const au of o.authors) { D(au).crowd += POINTS.crowdFooled; }
       }
     }
-    // Final Cluck: a lie that fooled someone in both halves earns the double-cross bonus
-    const fooledAuthors = new Set();
-    for (const o of items) if (o.kind === 'lie' && o.pickers.length) o.authors.forEach(a => fooledAuthors.add(a));
-    if (r.part === 1) g.twinFooled = fooledAuthors;
-    if (r.part === 2) for (const a of fooledAuthors) if (g.twinFooled.has(a)) D(a).double = POINTS.doubleCross;
     // apply
     for (const [pid, d] of Object.entries(r.deltas)) {
       const p = room.players.get(pid); if (!p) continue;
-      p.score += d.truth + d.fooled + d.streak + d.sharp + d.crowd + d.double;
+      p.score += d.truth + d.fooled + d.streak + d.sharp + d.crowd;
       if (d.truth) p.stats.truths++;
-      if (d.double) p.stats.doubles++;
       p.stats.fooled += Math.round(d.fooled / (POINTS.fooled * r.mult * (r.half.has(pid) ? HALF : 1)));
     }
     r.revealStartedAt = Date.now();
@@ -417,7 +403,7 @@ function createGameServer(opts = {}) {
       if (!n) continue;
       for (const a of o.authors) {
         const p = room.players.get(a);
-        r.deltas[a] = r.deltas[a] || { truth: 0, fooled: 0, likes: 0, streak: 0, sharp: 0, crowd: 0, double: 0 };
+        r.deltas[a] = r.deltas[a] || { truth: 0, fooled: 0, likes: 0, streak: 0, sharp: 0, crowd: 0 };
         r.deltas[a].likes += likeBonus(n);
         if (p) { p.score += likeBonus(n); p.stats.likes += n; }
       }
@@ -426,7 +412,7 @@ function createGameServer(opts = {}) {
     room.phase = 'standings';
     emitState(room);
     const last = g.idx >= g.qs.length - 1;
-    later(room, last ? T.standings * 0.8 : (r.part === 1 ? T.standings * 0.6 : T.standings), () => nextQuestion(room));
+    later(room, last ? T.standings * 0.8 : T.standings, () => nextQuestion(room));
   }
 
   function finish(room) {
@@ -617,7 +603,7 @@ function createGameServer(opts = {}) {
       if (data && typeof data.idx === 'number' && data.idx !== r.idx) return cb({ error: 'That question is over.' });
       const text = cleanLine(data && data.text, LIE_MAX);
       if (!text) return cb({ error: 'Write a lie first!', code: 'empty' });
-      const truths = r.part ? [r.twin.a, r.twin.b] : [r.q];
+      const truths = [r.q];
       if (truths.some(t => tooClose(text, t.answer, t.alts))) return cb({ error: 'That\'s too close to the truth! Try a different lie.', code: 'close' });
       r.lies.set(me.id, text);
       // an untouched "Lie for me" suggestion pays half

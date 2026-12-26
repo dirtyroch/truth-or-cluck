@@ -57,16 +57,14 @@ window.Sfx = (() => {
     start: ['Saddle up, y\'all! Write a lie so smooth it fools the whole barn!', 'Round 1! Keep a poker face and spin a tall tale!'],
     write: ['Cook up a believable fake — the wilder the truth, the better the bluff.', 'Don\'t overthink it! Make it sound like a real textbook fact.'],
     write2: ['Act 2! Double points on the table — bring out your finest fibs!'],
-    quick: ['⚡ Quickdraw round! Half the time, full glory — type fast!'],
-    twin: ['🔥 FINAL CLUCK! One lie has to fool folks on BOTH questions for triple points!'],
+    quick: ['⚡ Quickdraw round! Shorter timers, full glory — type fast!'],
+    finalq: ['🔥 FINAL CLUCK! One last question, and every point counts triple!'],
     pick: ['All shuffled up! Spot the real truth — and watch out for traps!', 'One of these is 100% real. Don\'t fall for your friend\'s tall tale!'],
-    pick2: ['Part 2 of the Final Cluck! Same lies, brand-new question — triple points!'],
     crowd: ['The audience is voting too — fool the crowd for bonus points!'],
     fooledAll: ['Clean sweep! Every single player fell for that whopper!'],
     nobody: ['Tough room! Nobody bought it — better luck next round!'],
     most: ['Oof, that lie caught almost the whole table!'],
     sharp: ['🎯 Sharp Eye! Almost nobody spotted that truth!'],
-    double: ['💥 DOUBLE CROSS! One lie fooled folks in BOTH halves of the Final Cluck!'],
     streak: ['🔥 Truth streak is heating up! Somebody\'s a human lie detector!'],
     standings: ['Let\'s check the scoreboard — plenty of game left to steal the crown!', 'Tight race in the coop! Who\'s climbing to Top Cluck?'],
     final: ['🏆 That\'s a wrap, folks! Let\'s crown our Top Cluck!'],
@@ -241,7 +239,7 @@ window.Sfx = (() => {
       lastQuipIdx.set(event, idx);
       const text = lines[idx];
       if (unlocked && settings.sfx && voiceOn()) {
-        const cue = (event === 'twin' || event === 'double' || event === 'final') ? 'sharp' : 'cluck';
+        const cue = (event === 'finalq' || event === 'final') ? 'sharp' : 'cluck';
         playFile(cue, Math.max(0.2, Math.min(0.65, Number(settings.voiceVol) || 0.5)));
       }
       if (typeof api.onSay === 'function') {

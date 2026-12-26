@@ -15,7 +15,7 @@ Phone-first, no accounts, no downloads. Play with everyone on their own phone, o
 3. Everyone writes a **believable lie**. Stuck? Tap **🐔 Lie for me** (the coop writes one, for half pay). A lie too close to the truth is bounced ("that's too close, try again").
 4. All answers are shuffled with a house lie or two. Pick the one you think is true. You can't pick your own lie.
 5. The reveal shows who wrote each lie, who fell for it, and the truth. Tap 👍 on the funniest lies.
-6. Scoreboard, next question. Act 2 doubles the points, and the **Final Cluck** is a two-question finale where *one* lie has to fool people twice, for triple points.
+6. Scoreboard, next question. Act 2 doubles the points, and the **Final Cluck** is one last question, played just like the others, where every point counts triple.
 7. Podium, awards, and a **share picture** of the results.
 
 ### Scoring
@@ -27,10 +27,9 @@ Phone-first, no accounts, no downloads. Play with everyone on their own phone, o
 | Truth streak | **+100**, +200, +300 for 2, 3, 4+ truths in a row (resets on a miss) |
 | Sharp eye | **+150** for finding a truth that at most a third of the table found |
 | 👍 Funniest lie | **+100** per thumbs-up |
-| Double cross (Final Cluck) | **+500** when your one lie fooled someone in *both* halves |
 | Audience | an audience member who finds the truth scores +100, and each audience member your lie fools pays you **+50** |
 
-Quickdraw rounds (round 7 and later) halve the timers.
+Quickdraw rounds (one mid-game round in 7- and 10-round games) give two-thirds of the normal time: 40 seconds to write and 20 seconds to pick at Normal pace, instead of 60 and 30.
 
 ## Features
 
@@ -38,7 +37,7 @@ Quickdraw rounds (round 7 and later) halve the timers.
 - **Music and sound effects on phones too.** Original Texan-flavoured tracks and SFX are synthesized with the Web Audio API (no audio files, no licensing). Browsers only allow sound after a tap, so every screen has a 🔊 button, audio unlocks on the first touch (including the iOS silent-switch workaround), and it resumes after a call or a tab switch. The TV plays the music; when there's no TV, the host's phone does; other phones get sound effects, and can opt in to music in the 🔊 panel. Separate music / SFX / voice volumes.
 - **A funny narrator.** Sheriff Cluck has ~40 pre-generated voice lines (ElevenLabs text-to-speech, committed as mp3 so the game needs no key to run). On the TV he "talks" from a speech bubble; on phones the lines show as captions.
 - **A real TV view.** Big type, a QR code in the corner, a stage that shrinks to fit any screen size, Sheriff Cluck bottom-left, podium and awards at the end.
-- **Round variety**: three acts, Quickdraw rounds, the two-question Final Cluck, double-cross, truth streaks, sharp-eye bonus, funniest-lie likes, a live **audience** mode (up to 40 viewers who vote and score), a results screen with awards (Best Liar, Truth Detector, Hot Streak, Lie Detector, Double Crosser, Funniest Lie) and a **share-picture** you can save or share.
+- **Round variety**: three acts, Quickdraw rounds, the single-question triple-points Final Cluck, truth streaks, sharp-eye bonus, funniest-lie likes, a live **audience** mode (up to 40 viewers who vote and score), a results screen with awards (Best Liar, Truth Detector, Hot Streak, Sharp Eye, Funniest Lie) and a **share-picture** you can save or share.
 - **Too-close detection** (case, plurals, typos, number words, partial matches) and a **family-friendly filter** that also catches leetspeak and spaced letters. Bible questions are optional. Memes live only as tiny Easter eggs.
 - **Never stalls**: every step has a timer. Whatever you typed is auto-submitted at zero, missing lies are skipped, missing picks score nothing.
 - **Reconnects**: refresh or lose signal and you come back to your lie, your pick, your score and (if you were host) your crown. Rooms survive short disconnects: a room lives until 10 minutes after its last connection leaves. A "reconnecting…" banner shows while the socket is down.
@@ -61,7 +60,7 @@ Environment variables: `PORT`, `MIN_PLAYERS` (default 2), `TIME_SCALE` (multiply
 ## Tests
 
 ```bash
-npm test               # node --test: scoring, streaks, audience, twins, too-close, profanity, bank integrity, round flow, reconnect, restart, kick, TV, final...
+npm test               # node --test: scoring, streaks, audience, Final Cluck, Quickdraw timing, too-close, profanity, bank integrity, round flow, reconnect, restart, kick, TV, final...
 npm run test:browser   # real headless Chrome: audio unlock on phone/TV autoplay rules, TV fits 1280x720 and 1920x1080 in every phase, refresh mid-game
 npm run playtest       # 8 socket bots with different habits (eager, slow, cheeky, refresher, idle, liker) + a TV screen play a whole game; checks every point is explained
 npm run screens        # drives Chrome through a full game on phone and TV sizes and saves screenshots to /workspace/truth-or-cluck-screens/v2
@@ -80,7 +79,7 @@ Narrator lines live in `scripts/voice-lines.js`. `ELEVENLABS_API_KEY=… npm run
 ```
 server.js            Express + Socket.IO rooms, phases, timers, per-viewer state (createGameServer is exported for tests)
 lib/bank/*.js        the sourced fact bank, one file per category (+ VERIFIED.json)
-lib/questions.js     bank loader + picker       lib/twins.js  Final Cluck twin pairs
+lib/questions.js     bank loader + picker
 lib/text.js          normalising, too-close detection, profanity filter
 lib/game.js          option building and scoring (pure functions)
 public/              index.html, style.css, app.js (one UI for phone + TV), audio.js (music, SFX, narrator), voice/

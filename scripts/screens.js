@@ -75,18 +75,18 @@ fs.mkdirSync(OUT, { recursive: true });
   await sleep(300);
   await host.click('#start-btn');
 
-  for (let qi = 0; qi < 6; qi++) {
+  for (let qi = 0; qi < 5; qi++) {
     console.log('question', qi + 1);
     await Promise.all(phones.map(p => p.waitForFunction((i) => ['write', 'pick'].includes(document.body.dataset.phase) && window.TC.state().round.idx === i, { timeout: 30000 }, qi)));
     const tag = qi === 0 ? '07-start' : qi === 2 ? '10-act2' : qi === 4 ? '13-final-cluck' : null;
     if (tag) { await sleep(700); await shot(phones[1], tag + '-splash-phone'); if (qi === 4 || qi === 0) await shot(tv, tag + '-splash-tv'); await sleep(1800); }
     const r0 = await host.evaluate(() => window.TC.state().round);
-    const q = BANK.find(x => x.text === (r0.twin ? r0.twin.texts[r0.part === 2 ? 1 : 0] : r0.text)) || BANK.find(x => x.text === r0.text);
-    if (r0.part !== 2) {
+    const q = BANK.find(x => x.text === r0.text);
+    {
       await Promise.all(phones.map(p => waitPhase(p, 'write', 5000)));
       await sleep(400);
       if (qi === 0) { await shot(phones[1], '08-write-empty-phone'); await shot(tv, '09-write-tv'); await shot(fan, '09b-write-audience-phone'); }
-      if (qi === 4) { await shot(phones[1], '14-write-twin-phone', { fullPage: true }); await shot(tv, '15-write-twin-tv'); }
+      if (qi === 4) { await shot(phones[1], '14-write-final-phone', { fullPage: true }); await shot(tv, '15-write-final-tv'); }
       for (const [i, p] of phones.entries()) {
         if (i === 2 && qi === 1) { await p.click('#w-suggest'); await sleep(250); await p.click('#w-submit'); await sleep(250); await shot(p, '11-write-lie-for-me-half-phone'); continue; }
         const lie = qi === 4 ? ['seven', 'thirty', 'a saddle', 'forty-two'][i] : q.lies[(i + qi) % q.lies.length];
@@ -101,7 +101,7 @@ fs.mkdirSync(OUT, { recursive: true });
     const r1 = await host.evaluate(() => window.TC.state().round);
     const qq = BANK.find(x => x.text === r1.text);
     if (qi === 1) { await shot(phones[1], '12-pick-phone', { fullPage: true }); await shot(tv, '12b-pick-tv'); await shot(fan, '12c-pick-audience-phone', { fullPage: true }); }
-    if (qi === 5) await shot(phones[1], '16-pick-twin-part2-phone', { fullPage: true });
+    if (qi === 4) await shot(phones[1], '16-pick-final-phone', { fullPage: true });
     // Ava always finds the truth (streak!); Ben does early; others pick lies
     for (const [i, p] of [...phones.entries(), [4, fan]]) {
       const want = (i === 0 || (i === 1 && qi < 2)) ? 'truth' : 'lie';

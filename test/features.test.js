@@ -3,7 +3,6 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { boot, Client, lobby, sleep } = require('./helpers');
 const { BANK } = require('../lib/questions');
-const { TWINS, looksFine } = require('../lib/twins');
 
 async function withServer(t, timing, fn, extra) {
   const s = await boot(timing, extra);
@@ -41,43 +40,60 @@ test('question bank: 400+ facts, each with an https/Wikipedia source and evidenc
   assert.ok(verified.verified >= 400 && verified.verified === verified.total, 'run scripts/verify-facts.js');
 });
 
-test('twin pairs: 12+ resolve to bank facts, shared lies fit both blanks and are not close to either truth', () => {
-  assert.ok(TWINS.length >= 12);
-  for (const t of TWINS) {
-    assert.ok(t.lies.length >= 6);
-    assert.ok(looksFine(t), 'twin ' + t.id);
-    assert.notEqual(t.a.id, t.b.id);
-  }
-});
-
-test('Final Cluck: one lie is written for two questions, shown in both, and a double cross pays +500', async (t) => {
+test('Final Cluck: one regular question, write then pick then reveal, worth triple, with no double-cross bonus', async (t) => {
   await withServer(t, SLOW, async (s, track) => {
     const cs = await lobby(s.url, 3); cs.forEach(track);
     await cs[0].emit('settings', { rounds: 5 });
     await cs[0].emit('start');
-    // play the first four rounds fast: everyone just picks anything
+    const seen = [];
     for (let i = 0; i < 4; i++) {
       await round(cs, { choose: wrongAnswer });
+      seen.push(cs[0].state.round.text);
       await cs[0].phase('standings');
     }
-    // part 1: the write screen shows BOTH prompts
-    await Promise.all(cs.map(c => c.until(st => st.phase === 'write' && st.round.part === 1)));
+    // the Final Cluck opens on the write screen with ONE question
+    await Promise.all(cs.map(c => c.until(st => st.phase === 'write' && st.round.no === 5)));
     const w = cs[0].state.round;
-    assert.equal(w.kind, 'twin'); assert.equal(w.twin.texts.length, 2); assert.equal(w.mult, 3);
-    const ans1 = await round(cs, { lie: (c) => 'zebra ' + c.name, choose: (c, o, a) => c.name === 'Cy' ? o.find(x => x.text === 'zebra Ava') : (c.name === 'Ben' ? o.find(x => x.text === 'zebra Ava') : o.find(x => !x.mine && x.text !== a)) });
-    await cs[0].phase('standings');
-    // part 2 goes straight to picking with the same lies
-    await Promise.all(cs.map(c => c.until(st => st.phase === 'pick' && st.round.part === 2)));
-    const texts = cs[0].state.round.options.map(o => o.text);
-    for (const n of ['Ava', 'Ben', 'Cy']) assert.ok(texts.includes('zebra ' + n), 'lie carried over: ' + n);
-    assert.notEqual(cs[0].state.round.text, w.text);
-    const ans2 = answerOf(cs[0].state.round.text);
-    assert.ok(!texts.includes(ans1) || ans1 === ans2 || true);
-    for (const c of cs) assert.ok((await c.emit('pick', { optionId: (c.name === 'Ava' ? cs[0].state.round.options.find(o => o.text !== ans2 && !o.mine) : c.state.round.options.find(o => o.text === 'zebra Ava')).id })).ok);
+    assert.equal(w.kind, 'final'); assert.equal(w.mult, 3); assert.equal(w.idx, 4); assert.equal(w.total, 5);
+    assert.equal(w.twin, undefined); assert.equal(w.part, undefined);
+    assert.ok(BANK.some(q => q.text === w.text), 'final question comes from the bank');
+    assert.ok(!seen.includes(w.text), 'final question is not a repeat');
+    assert.equal(w.duration, 8000); // full normal write time, not a Quickdraw
+    await round(cs, { lie: (c) => 'zebra ' + c.name, choose: (c, o, a) => c.name === 'Ava' ? rightAnswer(c, o, a) : o.find(x => x.text === 'zebra Ava') });
     await Promise.all(cs.map(c => c.phase('standings')));
-    const d = cs[0].state.round.deltas[cs[0].playerId];
-    assert.equal(d.double, 500, JSON.stringify(d));
-    assert.equal(d.fooled, 250 * 3 * 2); // Ben and Cy both fell for Ava's lie, at x3
+    const st = cs[0].state.round;
+    assert.equal(st.deltas[cs[0].playerId].truth, 1500);          // 500 x3
+    assert.equal(st.deltas[cs[0].playerId].fooled, 250 * 3 * 2);   // Ben and Cy fell for Ava's lie, at x3
+    assert.equal(st.deltas[cs[0].playerId].double, undefined);
+    // straight to the results: no second half
+    await cs[0].phase('final', 10000);
+    assert.equal(cs[0].state.final.total, 5);
+    assert.equal(cs[0].state.final.awards.doubleCross, undefined);
+  });
+});
+
+test('Quickdraw timers: two-thirds of normal (a little longer than the old half), still clearly shorter', async (t) => {
+  await withServer(t, { write: 60000, pick: 30000, grace: 60000 }, async (s, track) => {
+    const cs = await lobby(s.url, 2); cs.forEach(track);
+    await cs[0].emit('settings', { rounds: 7 });
+    await cs[0].emit('start');
+    const seen = [];
+    for (let i = 0; i < 3; i++) {
+      await Promise.all(cs.map(c => c.phase('write')));
+      const w = cs[0].state.round;
+      let pickDur = null;
+      for (const c of cs) assert.ok((await c.emit('lie', { text: 'zebra ' + i + ' ' + c.name, idx: i })).ok);
+      await Promise.all(cs.map(c => c.phase('pick')));
+      pickDur = cs[0].state.round.duration;
+      seen.push({ no: w.no, kind: w.kind, write: w.duration, pick: pickDur });
+      for (const c of cs) { const o = c.state.round.options.find(x => !x.mine); await c.emit('pick', { optionId: o.id }); }
+      await cs[0].phase('standings');
+    }
+    assert.deepEqual(seen.map(x => x.kind), ['normal', 'normal', 'quick']);
+    assert.deepEqual(seen.slice(0, 2).map(x => [x.write, x.pick]), [[60000, 30000], [60000, 30000]]);
+    assert.deepEqual([seen[2].write, seen[2].pick], [40000, 20000]); // was 30000 / 15000 at half time
+    assert.ok(seen[2].write > 30000 && seen[2].write < 60000);
+    assert.ok(seen[2].pick > 15000 && seen[2].pick < 30000);
   });
 });
 
@@ -163,7 +179,7 @@ test('audience: join anytime, vote on their own board, and fooling them pays the
   });
 });
 
-test('final screen carries streak/sharp/double stats and awards', async (t) => {
+test('final screen carries streak/sharp stats and awards, with no double-cross award', async (t) => {
   await withServer(t, { write: 250, pick: 200, stage: 30, stageQuiet: 20, revealHold: 20, standings: 40, grace: 30 }, async (s, track) => {
     const cs = await lobby(s.url, 3); cs.forEach(track);
     await cs[0].emit('settings', { rounds: 5 });
@@ -171,7 +187,9 @@ test('final screen carries streak/sharp/double stats and awards', async (t) => {
     await cs[0].phase('final', 15000);
     const f = cs[0].state.final;
     assert.ok(f.ranking.every(r => r.stats && 'bestStreak' in r.stats && 'sharp' in r.stats));
-    assert.ok('hotStreak' in f.awards && 'sharpEye' in f.awards && 'doubleCross' in f.awards);
+    assert.ok('hotStreak' in f.awards && 'sharpEye' in f.awards);
+    assert.ok(!('doubleCross' in f.awards));
+    assert.ok(f.ranking.every(r => !('doubles' in r.stats)));
   });
 });
 
