@@ -537,3 +537,22 @@ body:not(.tv) .caption .cap-who{font-size:.9rem}
 .mascot.tip svg{animation:hat-tip .6s ease}
 @keyframes hat-tip{0%{transform:none}35%{transform:rotate(-14deg) translateY(-6px) scale(1.04)}70%{transform:rotate(7deg)}100%{transform:none}}
 .mascot:focus-visible{outline:3px solid var(--lemon);outline-offset:4px;border-radius:12px}
+
+
+/* Option 3 cut-paper emblem */
+.brand-mark{width:46px;height:46px;object-fit:contain;border-radius:10px}
+body.tv .brand-mark{width:84px;height:84px}
+.mascot{width:clamp(280px,38vw,460px)}
+.mascot img{display:block;width:100%;height:auto;aspect-ratio:1152/864;object-fit:contain;filter:drop-shadow(4px 7px 0 rgba(10,14,30,.45))}
+.mascot.hop img{animation:hop .5s cubic-bezier(.2,1.8,.4,1)}
+.mascot.tip img{animation:hat-tip .6s ease}
+@media (max-width:860px){
+  .hero{flex-direction:column;text-align:center}
+  .hero-text{text-align:center}
+  .hero-sub{margin-left:auto;margin-right:auto}
+  .mascot{width:min(420px,86vw)}
+}
+@media (max-width:480px){
+  .brand-mark{width:40px;height:40px}
+  .mascot{width:min(340px,90vw)}
+}
