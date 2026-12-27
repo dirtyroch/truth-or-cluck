@@ -43,7 +43,6 @@ window.Sfx = (() => {
     lie: '/audio/lie.mp3',
     fooled: '/audio/fooled.mp3',
     win: '/audio/win.mp3',
-    double: '/audio/double.mp3',
     sharp: '/audio/sharp.mp3',
     streak: '/audio/streak.mp3',
     cluck: '/audio/cluck.mp3',
