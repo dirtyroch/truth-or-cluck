@@ -11,6 +11,29 @@ const { POINTS, HALF, planRounds, streakBonus, isSharp, buildOptions, scoreRound
 const MAX_PLAYERS = 10;
 const MAX_AUDIENCE = 40;
 const AVATAR_EMOJI = ['🐔', '🐓', '🐣', '🐷', '🐮', '🐴', '🦆', '🐑', '🐐', '🦃', '🐶', '🐱', '🦊', '🐸', '🐼', '🐙', '🦄', '🐢'];
+
+// Picture-book character avatars (ids). Old emoji avatars from saved profiles are mapped to a character.
+const AVATAR_IDS = ['rex', 'rooster', 'bear', 'fox', 'frog', 'cat', 'puppy', 'owl', 'penguin', 'pig', 'sheep', 'ghost'];
+const LEGACY_AVATARS = {
+  '\u{1F996}': 'rex', '\u{1F995}': 'rex', '\u{1F409}': 'rex', '\u{1F432}': 'rex', '\u{1F30B}': 'rex',
+  '\u{1F414}': 'rooster', '\u{1F413}': 'rooster', '\u{1F423}': 'rooster', '\u{1F983}': 'rooster',
+  '\u{1F43B}': 'bear', '\u{1F43C}': 'bear', '\u{1F428}': 'bear',
+  '\u{1F98A}': 'fox', '\u{1F405}': 'fox', '\u{1F981}': 'fox',
+  '\u{1F438}': 'frog', '\u{1F40A}': 'frog', '\u{1F422}': 'frog', '\u{1F98E}': 'frog', '\u{1F335}': 'frog',
+  '\u{1F431}': 'cat', '\u{1F408}': 'cat',
+  '\u{1F436}': 'puppy', '\u{1F415}': 'puppy', '\u{1F920}': 'puppy',
+  '\u{1F989}': 'owl',
+  '\u{1F427}': 'penguin', '\u{1F433}': 'penguin', '\u{1F40B}': 'penguin', '\u{1F419}': 'penguin',
+  '\u{1F437}': 'pig', '\u{1F416}': 'pig', '\u{1F355}': 'pig',
+  '\u{1F411}': 'sheep', '\u{1F410}': 'sheep', '\u{1F42E}': 'sheep', '\u{1F434}': 'sheep', '\u{1F984}': 'sheep', '\u{1F369}': 'sheep',
+  '\u{1F47B}': 'ghost', '\u{1F47D}': 'ghost', '\u{1F916}': 'ghost',
+};
+function normalizeAvatar(e, fallback = AVATAR_IDS[0]) {
+  if (typeof e !== 'string') return fallback;
+  if (AVATAR_IDS.includes(e)) return e;
+  const bare = e.replace(/\uFE0F|\uFE0E/g, '');
+  return LEGACY_AVATARS[e] || LEGACY_AVATARS[bare] || fallback;
+}
 const AVATAR_COLORS = ['#ff6b5b', '#ffb238', '#ffe066', '#5ad1a7', '#4cc9f0', '#7b8cff', '#c77dff', '#ff7eb6', '#9bdb4d', '#f4a261'];
 const CODE_CHARS = 'BCDFGHJKLMNPQRSTVWXZ';
 const ROUND_CHOICES = [5, 7, 10];
@@ -82,7 +105,7 @@ function createGameServer(opts = {}) {
     const name = cleanName(data && data.name) || 'Player';
     return {
       id, name, isBot: false,
-      avatar: { emoji: AVATAR_EMOJI.includes(av.emoji) ? av.emoji : AVATAR_EMOJI[0], color: AVATAR_COLORS.includes(av.color) ? av.color : AVATAR_COLORS[0] },
+      avatar: { emoji: normalizeAvatar(av.emoji), color: AVATAR_COLORS.includes(av.color) ? av.color : AVATAR_COLORS[0] },
       socketId: null, connected: false, dropTimer: null, offlineSince: 0, score: 0,
       streak: 0, stats: { truths: 0, fooled: 0, likes: 0, sharp: 0, bestStreak: 0, halfLies: 0 },
     };
@@ -95,7 +118,7 @@ function createGameServer(opts = {}) {
     const id = 'bot_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
     return {
       id, name, isBot: true,
-      avatar: { emoji: pick.emoji, color: pick.color },
+      avatar: { emoji: normalizeAvatar(pick.emoji), color: pick.color },
       socketId: null, connected: true, dropTimer: null, offlineSince: 0, score: 0,
       streak: 0, stats: { truths: 0, fooled: 0, likes: 0, sharp: 0, bestStreak: 0, halfLies: 0 },
     };

@@ -4,7 +4,8 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  const EMOJIS = ['🐔', '🐓', '🐣', '🐷', '🐮', '🐴', '🦆', '🐑', '🐐', '🦃', '🐶', '🐱', '🦊', '🐸', '🐼', '🐙', '🦄', '🐢'];
+  const AV = window.RochAvatars;
+  const EMOJIS = AV.IDS; // 12 picture-book characters
   const COLORS = ['#ff6b5b', '#ffb238', '#ffe066', '#5ad1a7', '#4cc9f0', '#7b8cff', '#c77dff', '#ff7eb6', '#9bdb4d', '#f4a261'];
   const REACTIONS = ['😂', '😱', '👏', '🔥', '🐔'];
   const isTV = location.pathname === '/tv' || location.pathname.startsWith('/tv/');
@@ -16,6 +17,8 @@
   const profile = JSON.parse(localStorage.getItem('tc-profile') || 'null') || {
     name: '', avatar: { emoji: EMOJIS[Math.floor(Math.random() * EMOJIS.length)], color: COLORS[Math.floor(Math.random() * COLORS.length)] },
   };
+  if (!profile.avatar || typeof profile.avatar !== 'object') profile.avatar = { emoji: 'rooster', color: COLORS[0] };
+  profile.avatar.emoji = AV.normalize(profile.avatar.emoji, 'rooster');
   const saveProfile = () => localStorage.setItem('tc-profile', JSON.stringify(profile));
 
   // ---------- state ----------
@@ -26,7 +29,7 @@
   const isHost = () => !!(S.st && S.st.you && S.st.hostId === S.st.you);
   const isAud = () => !!(S.st && S.st.audience);
   const person = (id) => (S.st && S.st.people[id]) || { name: '???', avatar: { emoji: '🐔', color: '#ffd43b' } };
-  const avatar = (p, cls = '') => `<span class="avatar ${cls}" style="background:${esc(p.avatar.color)}">${esc(p.avatar.emoji)}</span>`;
+  const avatar = (p, cls = '') => `<span class="avatar ${cls}" style="background:${esc(p.avatar.color)}">${AV.img(p.avatar.emoji)}</span>`;
   const nameOf = (id) => esc(person(id).name);
 
   let toastT;
@@ -44,12 +47,12 @@
   // ---------- home ----------
   function buildHome() {
     $('#name-input').value = profile.name || '';
-    const ep = $('#emoji-picker'); ep.innerHTML = EMOJIS.map(e => `<button type="button" data-e="${e}" aria-label="Avatar ${e}">${e}</button>`).join('');
+    const ep = $('#emoji-picker'); ep.innerHTML = EMOJIS.map(e => `<button type="button" data-e="${e}" aria-label="${esc(AV.name(e))}" title="${esc(AV.name(e))}">${AV.img(e)}</button>`).join('');
     const cp = $('#color-picker'); cp.innerHTML = COLORS.map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join('');
     const refresh = () => {
       $$('#emoji-picker button').forEach(b => b.classList.toggle('sel', b.dataset.e === profile.avatar.emoji));
       $$('#color-picker button').forEach(b => b.classList.toggle('sel', b.dataset.c === profile.avatar.color));
-      const a = $('#avatar-preview'); a.textContent = profile.avatar.emoji; a.style.background = profile.avatar.color;
+      const a = $('#avatar-preview'); a.innerHTML = AV.img(profile.avatar.emoji); a.style.background = profile.avatar.color;
     };
     ep.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; profile.avatar.emoji = b.dataset.e; saveProfile(); refresh(); Sfx.play('tap'); };
     cp.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; profile.avatar.color = b.dataset.c; saveProfile(); refresh(); Sfx.play('tap'); };
@@ -764,7 +767,7 @@
       const y = y0 + 15 + i * rowH + rowH / 2;
       c.textAlign = 'left'; c.fillStyle = '#141a2e'; c.font = '700 44px Fredoka, sans-serif'; c.fillText(['🥇', '🥈', '🥉'][i] || String(i + 1), 125, y + 15);
       c.fillStyle = p.avatar.color; c.beginPath(); c.arc(240, y, 34, 0, 7); c.fill(); c.lineWidth = 4; c.stroke();
-      c.font = '38px sans-serif'; c.textAlign = 'center'; c.fillStyle = '#000'; c.fillText(p.avatar.emoji, 240, y + 13);
+      AV.draw(c, p.avatar.emoji, 240, y, 32);
       c.textAlign = 'left'; c.fillStyle = '#141a2e'; c.font = '700 40px Fredoka, sans-serif'; c.fillText(p.name.slice(0, 16), 295, y + 6);
       c.fillStyle = '#6f6a80'; c.font = '700 24px Nunito, sans-serif'; c.fillText(`🎯 ${p.stats.truths}  😈 ${p.stats.fooled}${p.stats.bestStreak >= 2 ? '  🔥 ' + p.stats.bestStreak : ''}`, 295, y + 36);
       c.textAlign = 'right'; c.fillStyle = '#e2483a'; c.font = '700 46px Fredoka, sans-serif'; c.fillText(String(p.score), W - 125, y + 14);

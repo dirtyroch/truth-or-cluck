@@ -125,7 +125,7 @@
       <figure class="mascot" id="mascot" aria-label="Truth or Cluck emblem: a suspicious paper-cut rooster peeking over a wooden saloon sign" title="Psst. Tap me."><img src="/img/emblem.png" alt="" width="1152" height="864" decoding="async"><figcaption class="mascot-say" id="mascot-say"></figcaption></figure>
       <div class="hero-text">
         <h1 class="hero-title"><span class="w1">Bluff it.</span> <span class="w2">Pick it.</span> <span class="w3">Crow about it.</span></h1>
-        <p class="hero-sub">A fake-answer trivia party for 2–10 friends. Each question has a blank. Write a lie so good it fools everyone, then try to spot the real answer.</p>
+        <p class="hero-sub">A fake-answer trivia party for 2–10 friends.</p>
       </div>
     </div>
     <div class="card profile-card">
@@ -137,7 +137,7 @@
         </div>
       </div>
       <div class="home-actions">
-        <button id="create-btn" class="btn btn-primary btn-xl" type="button">🐓 Start a room</button>
+        <button id="create-btn" class="btn btn-primary btn-xl" type="button">Start a room</button>
         <div class="or"><span>or join friends</span></div>
         <form id="join-form" class="join-row">
           <input id="code-input" class="input code-input" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" spellcheck="false">
@@ -147,8 +147,8 @@
       </div>
       <p id="home-error" class="error" role="alert"></p>
       <details class="avatar-custom">
-        <summary>🎨 Customize buddy &amp; color</summary>
-        <div class="lbl" style="margin-top:10px">Pick a buddy</div>
+        <summary>Customize character &amp; color</summary>
+        <div class="lbl" style="margin-top:10px">Pick a character</div>
         <div id="emoji-picker" class="emoji-picker"></div>
         <div id="color-picker" class="color-picker"></div>
       </details>
@@ -350,6 +350,7 @@
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="/audio.js"></script>
+<script src="/avatars.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>
