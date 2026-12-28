@@ -607,3 +607,91 @@ body.tv .brand-mark{width:84px;height:84px}
   padding: 3px 9px; border-radius: 999px;
   background: #fff2c2; color: var(--ink); border: 1.5px solid var(--ink);
 }
+
+/* =====================================================================
+   Craft Paper & Sticker Zine (Style 5) — warm craft paper, chunky navy ink
+   borders, hard offset shadows, cut-paper sticker accents.
+   ===================================================================== */
+:root{
+  --ink:#1B2A4A; --night:#F5EFE2; --night2:#EFE6D4; --paper:#FBF6EC; --paper2:#F3EADA;
+  --coral:#E4573D; --coral-d:#C44732; --lemon:#E2B13A; --mint:#6E9B6A; --mint-d:#2F6B45; --sky:#2F6FA8; --grape:#5B4B8A;
+  --muted:#5C5870; --shadow:5px 6px 0 #1B2A4A;
+  --font-head:'Archivo Black','Fredoka','Trebuchet MS',system-ui,sans-serif;
+}
+html,body{background-color:#F5EFE2}
+body{background-color:#F5EFE2;color:var(--ink)}
+#bg{background-color:#F5EFE2;background-image:url("/img/paper.png");background-size:256px 256px}
+/* cut-paper blobs peeking in from the edges */
+#bg::before,#bg::after{content:"";position:absolute;z-index:0;pointer-events:none}
+#bg::before{left:-120px;top:40%;width:190px;height:160px;background:#2F6B45;border-radius:62% 38% 55% 45% / 48% 60% 40% 52%;transform:rotate(-18deg);box-shadow:3px 4px 0 rgba(27,42,74,.18)}
+#bg::after{right:-96px;top:62%;width:140px;height:125px;background:#E4573D;border-radius:48% 52% 40% 60% / 55% 42% 58% 45%;transform:rotate(16deg);box-shadow:3px 4px 0 rgba(27,42,74,.16)}
+body::before,body::after{content:"";position:fixed;z-index:-1;pointer-events:none}
+body::before{right:-34px;bottom:90px;width:124px;height:92px;background:#E2B13A;border-radius:40% 60% 55% 45% / 60% 40% 60% 40%;transform:rotate(-12deg)}
+body::after{left:-44px;bottom:-24px;width:170px;height:116px;background:#1B2A4A;border-radius:50% 50% 40% 60% / 60% 45% 55% 40%;transform:rotate(8deg)}
+body.tv::before,body.tv::after{opacity:.9}
+
+/* type */
+h1,h2,h3,.btn,.hero-title,.brand-word,.big-code,.chip{font-weight:400}
+.btn{font-weight:400;letter-spacing:.2px}
+.brand-word{color:#1B2A4A}
+.brand-word .or-w{color:#2F6B45}
+.brand-word .cl-w{color:#C44732}
+.brand-word .star{color:#E2B13A}
+.brand-mark{border-radius:0;filter:drop-shadow(2px 3px 0 rgba(27,42,74,.14))}
+.icon-btn{border-color:#1B2A4A;background:#F7F1E4;color:#1B2A4A;border-radius:8px;box-shadow:3px 3px 0 #1B2A4A}
+
+/* cards as stickers */
+.card{background:#FBF6EC;border:3px solid #1B2A4A;border-radius:4px 18px 6px 16px;box-shadow:5px 6px 0 #1B2A4A;color:#1B2A4A}
+.profile-card::before{content:"";top:-11px;width:86px;height:20px;padding:0;letter-spacing:0;border:1px solid rgba(27,42,74,.15);border-radius:0;background:rgba(47,107,69,.55);transform:translateX(-50%) rotate(-2deg)}
+.btn{border-color:#1B2A4A;border-radius:3px 12px 4px 10px}
+.btn-primary{background:#E4573D;color:#FFF8EE;text-shadow:none;box-shadow:4px 4px 0 #1B2A4A}
+.btn-mint{background:#2F6B45;color:#FFF8EE}
+.btn-yellow{background:#E2B13A;color:#1B2A4A}
+.input{border-color:#1B2A4A;border-radius:3px;background:#FFFDF8;color:#1B2A4A}
+.lbl{color:#1B2A4A}
+
+/* home */
+.hero-title{color:#1B2A4A}
+.hero-title .w1{color:#C44732}
+.hero-title .w2{color:#2F6B45}
+.hero-title .w3{color:#1B2A4A;background:#E2B13A;padding:0 10px 3px;box-shadow:3px 3px 0 #1B2A4A}
+.hero-title .w1::after{color:#E2B13A}
+.hero-sub{color:#3B4560}
+.mascot img{filter:drop-shadow(2px 3px 0 rgba(27,42,74,.14))}
+.tv-link{color:#1B2A4A;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.tv-link:hover{color:#C44732}
+.howto li{color:#1B2A4A;background:#FBF6EC;border:2.5px solid #1B2A4A;border-radius:3px 14px 4px 12px;box-shadow:3px 3px 0 #1B2A4A}
+.howto b{background:#E2B13A;border-color:#1B2A4A}
+.foot{color:#4A5068}
+#screen-tv-wait h2{color:#1B2A4A}
+.spinner{border-color:rgba(27,42,74,.18);border-top-color:#E4573D}
+
+/* lobby + game */
+.code-box{background:#E7F0E4;color:#1B2A4A;border-color:#1B2A4A;border-radius:3px 14px 4px 12px}
+.code-box .lbl{color:#2F6B45}
+.big-code{color:#1B2A4A}
+.half-note{color:#8A5A00}
+.final-title{color:#1B2A4A}
+.pod .pn{color:#1B2A4A}
+.tv-hero{color:#1B2A4A;text-shadow:3px 3px 0 rgba(226,177,58,.85)}
+.tv-hero span{color:#2F6B45}
+.chip{background:#E2B13A;color:#1B2A4A;border-color:#1B2A4A}
+
+/* character picker: choice only, sticker styling */
+.avatar{border-color:#1B2A4A;background:#1A84D4}
+.emoji-picker button{background:#EAF3FB;border:2px solid rgba(27,42,74,.25)}
+.emoji-picker button.sel{background:#FFF3CF;box-shadow:0 0 0 3px #1B2A4A}
+.avatar-edit-badge{background:#E4573D!important;color:#FFF8EE!important;border-color:#1B2A4A!important}
+.buddy-summary-action{background:#E4573D;color:#FFF8EE;border:2.5px solid #1B2A4A;box-shadow:2px 2px 0 #1B2A4A}
+
+/* overlays */
+.splash{background:radial-gradient(circle,rgba(245,239,226,.86),rgba(245,239,226,.96))}
+.splash-in{color:#1B2A4A}
+.splash-title{color:#1B2A4A;text-shadow:4px 4px 0 #E2B13A}
+.modal{background:rgba(27,42,74,.55)}
+.caption{background:#1B2A4A;color:#FBF6EC}
+.join-url,.who-head,.help,.status,.wait-names,.lock-status{color:#3B4560}
+.topbar{border-bottom:2px dashed rgba(27,42,74,.22)}
+.who{color:#2B3550}
+.splash-sub{color:#1B2A4A}
+@media (max-width:480px){ .topbar{gap:6px;padding-left:10px;padding-right:10px} .brand{min-width:0} .brand-word{font-size:1.02rem} .topbar-right{gap:6px} }
