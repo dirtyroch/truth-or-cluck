@@ -130,12 +130,18 @@
     </div>
     <div class="card profile-card">
       <div class="profile-row">
-        <button id="avatar-preview" class="avatar big" type="button" title="Tap to shuffle avatar" aria-label="Shuffle avatar"></button>
+        <button id="avatar-preview" class="avatar big" type="button" title="Choose your character &amp; color" aria-label="Choose your character &amp; color" aria-controls="buddy-drawer" aria-expanded="false"></button>
         <div class="grow">
           <label class="lbl" for="name-input">Your nickname</label>
           <input id="name-input" class="input" maxlength="16" placeholder="e.g. Sneaky Pete" autocomplete="nickname">
         </div>
       </div>
+      <details id="buddy-drawer" class="avatar-custom">
+        <summary><span>Character: <strong id="buddy-name"></strong></span><span class="buddy-summary-action">Change</span></summary>
+        <div class="lbl" style="margin-top:10px">Pick a character</div>
+        <div id="emoji-picker" class="emoji-picker"></div>
+        <div id="color-picker" class="color-picker"></div>
+      </details>
       <div class="home-actions">
         <button id="create-btn" class="btn btn-primary btn-xl" type="button">Start a room</button>
         <div class="or"><span>or join friends</span></div>
@@ -146,12 +152,6 @@
         <label class="aud-check"><input type="checkbox" id="aud-input"><span>🎟️ Join as <b>audience</b> (vote and cheer without writing lies)</span></label>
       </div>
       <p id="home-error" class="error" role="alert"></p>
-      <details class="avatar-custom">
-        <summary>Customize character &amp; color</summary>
-        <div class="lbl" style="margin-top:10px">Pick a character</div>
-        <div id="emoji-picker" class="emoji-picker"></div>
-        <div id="color-picker" class="color-picker"></div>
-      </details>
     </div>
     <a class="tv-link" href="/tv">📺 Playing in a living room? Use a TV or laptop as the shared screen</a>
     <ol class="howto">

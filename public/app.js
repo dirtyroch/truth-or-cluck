@@ -52,11 +52,23 @@
     const refresh = () => {
       $$('#emoji-picker button').forEach(b => b.classList.toggle('sel', b.dataset.e === profile.avatar.emoji));
       $$('#color-picker button').forEach(b => b.classList.toggle('sel', b.dataset.c === profile.avatar.color));
-      const a = $('#avatar-preview'); a.innerHTML = AV.img(profile.avatar.emoji); a.style.background = profile.avatar.color;
+      const a = $('#avatar-preview');
+      a.innerHTML = AV.img(profile.avatar.emoji) + '<span class="avatar-edit-badge" aria-hidden="true">Change</span>';
+      a.style.background = profile.avatar.color;
+      const bn = $('#buddy-name'); if (bn) bn.textContent = AV.name(profile.avatar.emoji);
     };
     ep.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; profile.avatar.emoji = b.dataset.e; saveProfile(); refresh(); Sfx.play('tap'); };
     cp.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; profile.avatar.color = b.dataset.c; saveProfile(); refresh(); Sfx.play('tap'); };
-    $('#avatar-preview').onclick = () => { profile.avatar.emoji = EMOJIS[Math.floor(Math.random() * EMOJIS.length)]; profile.avatar.color = COLORS[Math.floor(Math.random() * COLORS.length)]; saveProfile(); refresh(); Sfx.play('tap'); };
+    const buddyDrawer = $('#buddy-drawer');
+    const syncBuddyAria = () => $('#avatar-preview').setAttribute('aria-expanded', buddyDrawer && buddyDrawer.open ? 'true' : 'false');
+    $('#avatar-preview').onclick = () => {
+      if (!buddyDrawer) return;
+      buddyDrawer.open = !buddyDrawer.open;
+      syncBuddyAria();
+      if (buddyDrawer.open) buddyDrawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      Sfx.play('tap');
+    };
+    if (buddyDrawer) buddyDrawer.addEventListener('toggle', syncBuddyAria);
     refresh();
     $('#name-input').oninput = (e) => { profile.name = e.target.value.slice(0, 16); saveProfile(); };
     $('#code-input').oninput = (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, ''); };
